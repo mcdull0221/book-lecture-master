@@ -1,0 +1,20 @@
+# 统一使用 LF 行尾：check_integrity.py 做字节级 SHA-256 比对，
+# 若克隆后行尾被转成 CRLF，保护文件校验会全部误报 FAIL。
+* text=auto eol=lf
+
+*.py    text eol=lf
+*.md    text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+*.txt   text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+
+# 二进制
+*.pdf   binary
+*.epub  binary
+*.png   binary
+*.jpg   binary
+*.zip   binary

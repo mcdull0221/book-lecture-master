@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>思维导图升级前后对照 · 以《影响力》为例</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --line:#e4e7ec; --line-soft:#eef1f5;
+    --text:#1f2430; --muted:#6b7280; --faint:#9aa2b1;
+    --blue:#2563eb; --blue-bg:#eff4ff; --blue-line:#c7d9ff;
+    --green:#0f7b52; --green-bg:#eaf7f1; --green-line:#b9e3d1;
+    --amber:#b45309; --amber-bg:#fff7ea; --amber-line:#f3ddb4;
+    --grey-bg:#f2f3f5;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:32px 24px 56px;
+    background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:14px; line-height:1.7;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  header{margin-bottom:24px}
+  h1{font-size:23px;line-height:1.4;margin:0 0 8px;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0}
+  .sub b{color:var(--text)}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media (max-width:820px){.cols{grid-template-columns:1fr}}
+
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:18px 18px 20px;box-shadow:0 1px 2px rgba(16,24,40,.04);
+  }
+  .panel h2{
+    font-size:14px;margin:0 0 4px;display:flex;align-items:center;gap:8px;
+    letter-spacing:.3px;
+  }
+  .panel .cap{font-size:12px;color:var(--faint);margin:0 0 14px}
+  .panel.old{border-color:var(--line)}
+  .panel.new{border-color:var(--green-line);box-shadow:0 2px 10px rgba(15,123,82,.07)}
+
+  .tag{
+    display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;
+    border:1px solid transparent;font-weight:600;white-space:nowrap;
+  }
+  .tag.same{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-line)}
+  .tag.new{background:var(--green-bg);color:var(--green);border-color:var(--green-line)}
+  .tag.old{background:var(--grey-bg);color:var(--muted);border-color:var(--line)}
+
+  ul.tree{list-style:none;margin:0;padding:0}
+  ul.tree li{
+    padding:5px 0 5px 0;border-bottom:1px dashed var(--line-soft);
+    display:flex;align-items:baseline;gap:8px;font-size:13.5px;
+  }
+  ul.tree li:last-child{border-bottom:none}
+  ul.tree .nm{flex:1}
+  ul.tree .nm small{color:var(--faint);display:block;font-size:11.5px;line-height:1.5}
+  .old .nm{color:var(--muted)}
+
+  .section-title{
+    margin:28px 0 12px;font-size:15px;font-weight:600;
+    display:flex;align-items:center;gap:8px;
+  }
+  .section-title::before{content:"";width:3px;height:15px;background:var(--blue);border-radius:2px}
+
+  table{width:100%;border-collapse:collapse;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  th{background:#fafbfc;font-weight:600;font-size:12.5px;color:var(--muted);letter-spacing:.3px}
+  tr:last-child td{border-bottom:none}
+  td:first-child{color:var(--muted);white-space:nowrap;width:96px}
+  td.after{background:#fbfefc}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);
+    border-radius:10px;padding:16px 18px;font-size:13.5px;
+  }
+  .card h3{margin:0 0 12px;font-size:14.5px;color:var(--text)}
+  .card h3 .ch{color:var(--faint);font-weight:400;font-size:12.5px}
+  .f{margin:0 0 7px;padding-left:14px;position:relative}
+  .f::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;
+    border-radius:50%;background:var(--faint)}
+  .f b{color:var(--muted);font-weight:600}
+  .note{color:var(--faint);font-size:12.5px}
+  .fill{color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-line);
+    border-radius:4px;padding:0 5px;font-size:12.5px;white-space:nowrap}
+  .src{color:var(--blue);background:var(--blue-bg);border:1px solid var(--blue-line);
+    border-radius:4px;padding:0 5px;font-size:12px;white-space:nowrap}
+  .ai{color:var(--green)}
+
+  .legend{
+    margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:14px 18px;font-size:13px;color:var(--muted);
+  }
+  .legend b{color:var(--text)}
+  .legend ul{margin:8px 0 0;padding-left:18px}
+  .legend li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>思维导图升级前后对照</h1>
+    <p class="sub">
+      示例书目：<b>《影响力》</b>（罗伯特·西奥迪尼）&nbsp;·&nbsp;
+      左为升级前的「四层知识摘要」，右为升级后的「<b>个人行动系统</b>」。
+      实际输出内容取决于你所解读的那本书。
+    </p>
+  </header>
+
+  <div class="cols">
+
+    <!-- ============ 升级前 ============ -->
+    <section class="panel old">
+      <h2>升级前 <span class="tag old">4 个模块</span></h2>
+      <p class="cap">知识导向 · 作者说了什么</p>
+      <ul class="tree">
+        <li><span class="nm">一、核心观点<small>主命题 + 分论点</small></span></li>
+        <li><span class="nm">二、关键案例<small>书中的故事 / 实验</small></span></li>
+        <li><span class="nm">三、金句摘录<small>原文引用</small></span></li>
+        <li><span class="nm">四、行动建议<small>立即 / 本周 / 长期</small></span></li>
+      </ul>
+      <div class="legend" style="margin-top:14px;background:#fbfbfc">
+        思维模型只作为「核心观点」下的一个子分支，仅有
+        <b>定义 / 背景 / 方法 / 边界</b> 四个字段——
+        读完知道有这个概念，但不知道<b>怎么用、何时别用、自己该做什么</b>。
+      </div>
+    </section>
+
+    <!-- ============ 升级后 ============ -->
+    <section class="panel new">
+      <h2>升级后 <span class="tag new">9 个模块 · 三层</span></h2>
+      <p class="cap">行动导向 · 我能用什么</p>
+      <ul class="tree">
+        <li><span class="nm">〇 一页纸总览<small>核心问题 / 作者答案 / 索引表 / 适用边界</small></span><span class="tag new">新增</span></li>
+        <li><span class="nm">一、核心观点</span><span class="tag same">同源</span></li>
+        <li><span class="nm">二、关键案例<small>+ 场景映射：我的过去 / 未来 / 防御场景</small></span><span class="tag same">同源</span></li>
+        <li><span class="nm">三、金句摘录<small>+ 我的转述（费曼输出）</small></span><span class="tag same">同源</span></li>
+        <li><span class="nm">四、思维模型卡<small>底层结构 / 边界 / 防御 / 我的案例</small></span><span class="tag new">新增</span></li>
+        <li><span class="nm">五、方法 SOP 卡<small>目标 / 步骤 / 判断标准 / 常见错误</small></span><span class="tag new">新增</span></li>
+        <li><span class="nm">六、工具卡<small>模板 / 清单 / 话术（代码块保留格式）</small></span><span class="tag new">新增</span></li>
+        <li><span class="nm">七、行动建议</span><span class="tag same">同源</span></li>
+        <li><span class="nm">八、7 天行动实验与复盘<small>最小行动 + 复盘模板</small></span><span class="tag new">新增</span></li>
+      </ul>
+    </section>
+
+  </div>
+
+  <!-- ============ 模型卡实例 ============ -->
+  <div class="section-title">升级后的「思维模型卡」长什么样</div>
+
+  <div class="card">
+    <h3>模型一：拒绝—退让策略 <span class="ch">（第 2 章）</span></h3>
+
+    <p class="f"><b>一句话定义</b>：先提一个较大的要求，被拒绝后，再提出你真正想要的小要求；对方会因为「对比错觉」和一层类似愧疚的心理，更容易答应。</p>
+    <p class="f"><b>底层结构 / 因果</b>：<span class="src">（归纳）</span> 大要求 → 拒绝 → 退让到小要求 → 顺从。因果链：① 拒绝别人带来轻微亏欠感（互惠原理的变体）；② 先大后小形成「知觉对比」，让后来的小要求显得微不足道。</p>
+    <p class="f"><b>使用背景</b>：谈判议价、请人帮忙、预算申请、销售——手上同时有「保底目标」和「理想目标」的时候。</p>
+    <p class="f"><b>使用方法</b>：① 先提一个对方大概率会拒绝、但不算离谱的大要求 → ② 被拒绝后不争辩，平静接受 → ③ 退让，提出真正想要的小要求 → ④ 趁这个势头把结论定下来。</p>
+    <p class="f"><b>适用条件</b>：大要求要显得真诚，且与后续小要求在同一主题上；对方有自主决定空间。</p>
+    <p class="f"><b>不适用条件</b>：大要求离谱到像开玩笑会被当场识破；对方察觉这是套路会产生反感；一次性交易且不在意长期关系时，容易损伤信任。</p>
+    <p class="f"><b>防御策略</b>：识别「先大后小」的模式。<b>核心反问：如果对方一开口就提那个小要求，我会答应吗？</b> 如果答案是「不会」，说明我的同意是被「退让」制造出来的，不是真实意愿——此时果断拒绝，并且不必感到愧疚。</p>
+    <p class="f"><b>书中案例</b>：童子军请路人买 5 美元马戏团门票（被拒）后，改问要不要买 1 美元巧克力棒，答应率明显高于直接请求买巧克力棒的对照组。</p>
+    <p class="f"><b>参考示例</b>（<span class="ai">AI 参考示例</span>）：同事问「这周能帮我做份 20 页的方案吗？」→ 你说不行 →「那帮我看两眼这两页数据行吗？」→ 你答应了。<span class="note">对照一下，如果他一开始就只提「看两页数据」，你可能也会答应；但这次你答应时多了一层「他还挺体谅我」的错觉——策略就作用在这层错觉上。</span></p>
+    <p class="f"><b>你的案例</b>：<span class="fill">【待填写】</span></p>
+    <p class="f"><b>下一步怎么用</b>：<span class="fill">【待填写】</span></p>
+  </div>
+
+  <!-- ============ 对照表 ============ -->
+  <div class="section-title">本质区别</div>
+
+  <table>
+    <thead>
+      <tr><th>维度</th><th>升级前</th><th>升级后</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>导向</td><td>知识导向（作者说了什么）</td><td class="after"><b>行动导向（我能用什么）</b></td></tr>
+      <tr><td>模型</td><td>只有名字 + 简介</td><td class="after"><b>模型卡</b>：底层结构 / 使用背景 / 适用与不适用 / 防御策略·误用警示 / 我的案例</td></tr>
+      <tr><td>方法 / 工具</td><td>与模型混在一起</td><td class="after"><b>分开建卡</b>：方法 = 怎么做，工具 = 用什么做</td></tr>
+      <tr><td>案例</td><td>只有书里的</td><td class="after">书里的 + <b>场景映射</b>（我的过去 / 未来 / 防御场景）</td></tr>
+      <tr><td>金句</td><td>摘录原文</td><td class="after">原文 + <b>我的转述</b>（费曼输出）</td></tr>
+      <tr><td>行动</td><td>泛泛的三层建议</td><td class="after"><b>SOP + 7 天最小行动实验 + 复盘模板</b></td></tr>
+      <tr><td>结果</td><td>一份读书笔记</td><td class="after"><b>一套个人行动系统</b></td></tr>
+    </tbody>
+  </table>
+
+  <div class="legend">
+    <b>三个护栏（防止导图变成"看起来很厉害"的空壳）</b>
+    <ul>
+      <li><b>不注水</b>：模型 / 方法 / 工具必须源自原书；书里没有 → 保留分支并写明原因，不删除、不编造。</li>
+      <li><b>防幻觉</b>：模型卡的「底层结构」必须带溯源标注——<span class="src">（第X章）</span>原书明确 · <span class="src">（归纳）</span>由书中多处归纳 · <span class="src">（书中未明确，以下为推演）</span>推理补全。</li>
+      <li><b>不替你编经历</b>：AI 只生成标注「AI 参考示例」的例子；真实的个人经历一律留 <span class="fill">【待填写】</span> 由你自己填。</li>
+    </ul>
+  </div>
+
+</div>
+</body>
+</html>

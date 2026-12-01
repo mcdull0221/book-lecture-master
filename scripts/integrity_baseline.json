@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-11-24 17:39:15",
+  "algorithm": "sha256",
+  "note": "讲书逐字稿管线保护文件的哈希基线；仅在有意改动保护文件并完成回归验证后才可重设。",
+  "files": {
+    "references/chunked-reading.md": "6b3f09c07e3d73873691a12f1eec1c097655669a0853fd084fc4abfa33cd3902",
+    "references/manuscript-structure.md": "76d5df344a8ba5e824ad489e1b8d7b8492b766306148b7aed642b2a3bc7a0dd0",
+    "references/lecture-style.md": "22255222f95e3ada6dee864fb0e3b2a3f0bb789b449fbc227ed652915f45691a",
+    "references/mental-models.md": "89920265b574268d1f9d2c6f2e282fa36a3bcc2dfc15e5599470640132c7a40d",
+    "references/obsidian-archive.md": "a27b775829e4b79a25450b89e5b6c6cbcf6a5e4d889c998c5f29c53404bcd900",
+    "scripts/extract_book.py": "b6364a2049d2b75dad7de6033de5d3cfcb7dfa379ea073f76ecec6860daa3871",
+    "scripts/word_count_check.py": "938b37b9f2ea014e1e240b5c6989b4caffa80988ef30d88a7d6134d081c1e0fd",
+    "scripts/save_to_obsidian.py": "05c9cd12aebbb2eff74126c696892e125924fdaf7f6117be900eae5ff49054db"
+  }
+}

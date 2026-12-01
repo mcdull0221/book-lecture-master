@@ -1,0 +1,3930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>为什么 10 倍增长比 2 倍更容易 · 全书知识图谱</title>
+<style>
+/* ============================================================
+   设计系统
+   ============================================================ */
+:root{
+  --paper:#FAF8F4;
+  --paper2:#F3EFE6;
+  --paper3:#EBE5D8;
+  --ink:#1A1815;
+  --ink2:#3A342E;
+  --mute:#7C746A;
+  --faint:#A79E92;
+  --line:#E1DACA;
+  --line2:#CFC6B2;
+  --red:#B23A2E;
+  --amber:#C2761B;
+  --violet:#5B47A8;
+  --teal:#0E6E66;
+  --dark:#14120F;
+  --dark2:#211D18;
+  --serif:Georgia,"Times New Roman","Songti SC","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",sans-serif;
+  --shadow-s:0 1px 2px rgba(26,24,21,.05),0 4px 14px rgba(26,24,21,.04);
+  --shadow-m:0 2px 6px rgba(26,24,21,.06),0 14px 40px rgba(26,24,21,.07);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+::selection{background:rgba(178,58,46,.16)}
+a{color:inherit;text-decoration:none}
+.en{font-family:var(--serif);font-style:italic;letter-spacing:.01em}
+
+/* 纸纹理：极轻的噪点，用 SVG feTurbulence 内联 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.028;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   阅读进度 + 侧边目录
+   ============================================================ */
+.progress{
+  position:fixed;top:0;left:0;height:3px;width:100%;z-index:120;
+  background:transparent;pointer-events:none;
+}
+.progress__bar{
+  height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));
+  transition:width .12s linear;
+}
+.rail{
+  position:fixed;right:26px;top:50%;transform:translateY(-50%);
+  z-index:110;display:flex;flex-direction:column;gap:2px;
+  opacity:0;transition:opacity .5s ease .4s;
+}
+.rail.on{opacity:1}
+.rail a{
+  display:flex;align-items:center;justify-content:flex-end;gap:9px;
+  padding:3px 0;font-size:10.5px;letter-spacing:.06em;color:var(--faint);
+  transition:color .3s;
+}
+.rail a b{
+  font-weight:600;font-variant-numeric:tabular-nums;opacity:.75;
+  font-family:var(--serif);font-style:italic;font-size:11px;
+}
+.rail a i{
+  font-style:normal;display:block;max-width:0;overflow:hidden;white-space:nowrap;
+  transition:max-width .35s ease,color .3s;color:var(--ink2);
+}
+.rail a::after{
+  content:"";width:16px;height:1px;background:var(--line2);flex-shrink:0;
+  transition:width .3s,background .3s;
+}
+.rail a:hover i{max-width:160px}
+.rail a:hover::after{width:26px;background:var(--red)}
+.rail a.act{color:var(--red)}
+.rail a.act::after{width:30px;background:var(--red);height:2px}
+.rail a.act b{opacity:1;color:var(--red)}
+
+/* ============================================================
+   容器与通用排版
+   ============================================================ */
+.wrap{max-width:1180px;margin:0 auto;padding:0 40px;position:relative;z-index:1}
+.wrap--wide{max-width:1320px}
+section{position:relative;z-index:1}
+
+.eyebrow{
+  font-size:11px;letter-spacing:.34em;color:var(--faint);
+  font-weight:600;text-transform:uppercase;display:flex;align-items:center;gap:12px;
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--line2);flex-shrink:0}
+.eyebrow.c::after{content:"";flex:1;height:1px;background:var(--line);}
+
+.h2{
+  font-size:clamp(30px,3.6vw,46px);line-height:1.24;font-weight:800;
+  letter-spacing:-.01em;margin:20px 0 0;
+}
+.h2 em{font-style:normal;color:var(--red)}
+.h3{font-size:clamp(21px,2.2vw,27px);font-weight:800;line-height:1.38;letter-spacing:-.005em}
+.lead{
+  font-size:clamp(16px,1.5vw,18.5px);line-height:1.95;color:var(--ink2);
+  margin-top:20px;max-width:76ch;
+}
+.lead b{color:var(--ink);font-weight:700;background:linear-gradient(transparent 62%,rgba(194,118,27,.22) 62%);}
+.body-copy{font-size:16px;line-height:1.95;color:var(--ink2);max-width:40em}
+.body-copy + .body-copy{margin-top:14px}
+.body-copy b{color:var(--ink);font-weight:700}
+.note{font-size:13.2px;line-height:1.8;color:var(--mute)}
+.rule{height:1px;background:var(--line);border:0;margin:0}
+
+/* 章节大标题区 */
+.sec-head{display:grid;grid-template-columns:124px 1fr;gap:0 30px;align-items:start}
+.sec-head__no{
+  font-family:var(--serif);font-style:italic;font-size:clamp(46px,5vw,72px);
+  line-height:.82;color:var(--line2);font-weight:400;letter-spacing:-.055em;
+  padding-top:6px;
+}
+.sec-head__no span{font-size:.4em;display:block;font-style:normal;font-family:var(--sans);
+  font-size:11px;letter-spacing:.2em;color:var(--faint);margin-top:14px;font-weight:600}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  background:var(--dark);color:#EFE9DD;position:relative;overflow:hidden;
+  padding:0 0 0;min-height:100vh;display:flex;flex-direction:column;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(1100px 640px at 76% 14%,rgba(178,58,46,.30),transparent 64%),
+    radial-gradient(620px 560px at 86% 62%,rgba(194,118,27,.14),transparent 70%),
+    radial-gradient(800px 520px at 6% 94%,rgba(14,110,102,.18),transparent 60%);
+}
+.hero__grid{
+  position:absolute;inset:0;opacity:.16;pointer-events:none;
+  background-image:linear-gradient(rgba(239,233,221,.28) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(239,233,221,.28) 1px,transparent 1px);
+  background-size:88px 88px;
+  -webkit-mask-image:radial-gradient(120% 90% at 50% 0%,#000 10%,transparent 72%);
+          mask-image:radial-gradient(120% 90% at 50% 0%,#000 10%,transparent 72%);
+}
+.hero__inner{
+  position:relative;z-index:2;flex:1;display:grid;
+  grid-template-columns:1.16fr .84fr;gap:40px;align-items:center;
+  padding-top:110px;padding-bottom:96px;
+}
+.hero__kicker{
+  font-size:11px;letter-spacing:.4em;color:rgba(239,233,221,.5);font-weight:600;
+  display:flex;align-items:center;gap:14px;
+}
+.hero__kicker::before{content:"";width:34px;height:1px;background:rgba(239,233,221,.35)}
+.hero h1{
+  font-size:clamp(38px,5.6vw,74px);line-height:1.12;font-weight:800;
+  letter-spacing:-.025em;margin:26px 0 0;color:#F6F1E7;
+}
+.hero h1 .num{
+  font-family:var(--serif);font-style:italic;font-weight:400;
+  color:#E4705F;letter-spacing:-.02em;font-size:.92em;
+  display:inline-block;margin:0 .04em;transform:translateY(-.02em);
+}
+.hero h1 .small{display:block;font-size:.29em;font-weight:600;color:rgba(246,241,231,.66);
+  letter-spacing:.04em;margin-top:20px;line-height:1.6}
+.hero__sub{
+  margin-top:26px;font-size:15.4px;line-height:2.05;color:rgba(239,233,221,.74);max-width:46em;
+}
+.hero__sub b{color:#F3D9A8;font-weight:600}
+.hero__meta{
+  margin-top:38px;display:flex;flex-wrap:wrap;gap:0 30px;padding-top:22px;
+  border-top:1px solid rgba(239,233,221,.16);
+}
+.hero__meta div{font-size:11px;letter-spacing:.16em;color:rgba(239,233,221,.46);font-weight:600}
+.hero__meta div b{
+  display:block;font-family:var(--serif);font-style:italic;font-size:26px;
+  color:#F6F1E7;letter-spacing:0;font-weight:400;margin-bottom:2px;
+}
+.hero__scroll{
+  position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:3;
+  font-size:10px;letter-spacing:.3em;color:rgba(239,233,221,.4);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.hero__scroll span{width:1px;height:40px;background:linear-gradient(rgba(239,233,221,.5),transparent);
+  animation:scrollHint 2.4s ease-in-out infinite}
+@keyframes scrollHint{0%,100%{transform:scaleY(.55);transform-origin:top;opacity:.4}50%{transform:scaleY(1);opacity:1}}
+
+/* 大卫石雕 */
+.statue{display:flex;justify-content:center;align-items:center;position:relative}
+.statue svg{width:100%;max-width:430px;height:auto;overflow:visible}
+.statue__cap{
+  position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+  font-size:11px;letter-spacing:.16em;color:rgba(239,233,221,.42);white-space:nowrap;
+}
+.stone{fill:#332C24;stroke:#4A4136;stroke-width:1}
+.stone-line{stroke:#5A4F41;stroke-width:1;opacity:.6}
+.david-fill{fill:#E8DEC6;opacity:0;transition:opacity 2.4s ease .6s}
+.hero.ready .david-fill{opacity:.92}
+.david-edge{
+  fill:none;stroke:#E4705F;stroke-width:1.6;opacity:.9;
+  stroke-dasharray:900;stroke-dashoffset:900;
+  transition:stroke-dashoffset 2.6s cubic-bezier(.3,.8,.3,1) .5s;
+}
+.hero.ready .david-edge{stroke-dashoffset:0}
+.chip{
+  stroke:#E8DEC6;stroke-width:1;opacity:0;
+  animation:chipFly 3.4s ease-in-out infinite;
+}
+@keyframes chipFly{
+  0%{opacity:0;transform:translate(0,0)}
+  18%{opacity:.7}
+  100%{opacity:0;transform:translate(-26px,34px)}
+}
+
+/* ============================================================
+   滚动进场动画
+   ============================================================ */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.75,.2,1),transform .9s cubic-bezier(.2,.75,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv-l{opacity:0;transform:translateX(-22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.75,.2,1)}
+.rv-l.in{opacity:1;transform:none}
+.rv-s{opacity:0;transform:scale(.965);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.75,.2,1)}
+.rv-s.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .rv,.rv-l,.rv-s{opacity:1!important;transform:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+
+/* ============================================================
+   区块间距
+   ============================================================ */
+.blk{padding:104px 0}
+.blk--tight{padding:72px 0}
+.blk--paper2{background:var(--paper2)}
+.blk--dark{background:var(--dark);color:#EFE9DD}
+.blk--dark .h2,.blk--dark .h3{color:#F6F1E7}
+.blk--dark .lead,.blk--dark .body-copy{color:rgba(239,233,221,.76)}
+.blk--dark .lead b{color:#F3D9A8;background:none}
+.blk--dark .eyebrow{color:rgba(239,233,221,.42)}
+.blk--dark .eyebrow::before{background:rgba(239,233,221,.25)}
+.blk--dark .body-copy b{color:#F6F1E7}
+
+/* ============================================================
+   悖论：两条路
+   ============================================================ */
+.paradox{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:52px}
+.paradox__fig{position:relative}
+.paradox__fig svg{width:100%;height:auto;overflow:visible}
+.road-card{
+  border:1px solid var(--line);background:#fff;padding:22px 24px;border-radius:5px;
+  box-shadow:var(--shadow-s);
+}
+.road-card + .road-card{margin-top:14px}
+.road-card h4{font-size:15.5px;font-weight:800;display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.road-card h4 span{
+  font-family:var(--serif);font-style:italic;font-size:13px;color:var(--faint);font-weight:400;
+}
+.road-card p{font-size:13.8px;line-height:1.8;color:var(--mute)}
+.road-card--a{border-left:3px solid var(--line2)}
+.road-card--b{border-left:3px solid var(--red);background:#fff;box-shadow:var(--shadow-m)}
+
+/* 大数字对比 */
+.figure-nums{display:flex;gap:44px;margin-top:30px;flex-wrap:wrap}
+.fnum b{
+  display:block;font-family:var(--serif);font-style:italic;font-weight:400;
+  font-size:clamp(38px,4.4vw,54px);line-height:1;color:var(--ink);letter-spacing:-.02em;
+}
+.fnum span{display:block;font-size:11.5px;letter-spacing:.14em;color:var(--faint);margin-top:8px}
+.fnum--r b{color:var(--red)}
+
+/* ============================================================
+   三支柱
+   ============================================================ */
+.pillars3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:52px}
+.pillar{
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:0;
+  overflow:hidden;position:relative;transition:transform .45s cubic-bezier(.2,.75,.2,1),box-shadow .45s;
+}
+.pillar:hover{transform:translateY(-5px);box-shadow:var(--shadow-m)}
+.pillar__art{height:150px;background:var(--paper2);position:relative;overflow:hidden}
+.pillar__art svg{position:absolute;inset:0;width:100%;height:100%}
+.pillar__body{padding:24px 26px 28px}
+.pillar__no{font-size:10.5px;letter-spacing:.24em;color:var(--faint);font-weight:600}
+.pillar__name{font-size:29px;font-weight:800;letter-spacing:.06em;margin:8px 0 12px;line-height:1.2}
+.pillar__desc{font-size:14.2px;line-height:1.9;color:var(--ink2)}
+.pillar__desc b{background:linear-gradient(transparent 62%,rgba(194,118,27,.22) 62%)}
+.pillar__bad{
+  margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);
+  font-size:12.8px;line-height:1.75;color:var(--mute);
+}
+.pillar__bad b{color:var(--red);font-weight:700}
+.pillar__where{
+  margin-top:14px;font-size:11px;letter-spacing:.1em;color:var(--faint);
+  display:flex;align-items:center;gap:6px;
+}
+.p1c{border-top:2px solid var(--amber)}
+.p2c{border-top:2px solid var(--violet)}
+.p3c{border-top:2px solid var(--teal)}
+
+/* ============================================================
+   章节：左侧粘性栏 + 右侧内容
+   ============================================================ */
+.chapter{padding:92px 0 92px;border-top:1px solid var(--line);position:relative}
+.chapter:nth-of-type(even){background:linear-gradient(180deg,rgba(243,239,230,.42),transparent 40%)}
+.chapter__inner{display:grid;grid-template-columns:210px 1fr;gap:56px;align-items:start}
+.chapter__aside{position:sticky;top:88px}
+.chapter__no{
+  font-family:var(--serif);font-style:italic;font-size:96px;line-height:.78;
+  color:var(--line2);letter-spacing:-.05em;margin-bottom:14px;
+}
+.chapter__tag{
+  font-size:10.5px;letter-spacing:.26em;font-weight:700;color:#fff;
+  display:inline-block;padding:4px 9px;border-radius:2px;margin-bottom:16px;
+}
+.chapter__title{font-size:25px;font-weight:800;line-height:1.34;letter-spacing:-.01em}
+.chapter__sub{font-size:13px;color:var(--mute);margin-top:10px;line-height:1.7}
+.chapter__aside .kpi{margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.chapter__aside .kpi b{
+  display:block;font-family:var(--serif);font-style:italic;font-size:30px;
+  line-height:1.1;color:var(--ink);font-weight:400;
+}
+.chapter__aside .kpi span{display:block;font-size:11.5px;color:var(--faint);line-height:1.6;margin-top:3px}
+
+.chapter__body > * + *{margin-top:28px}
+.claim{
+  font-size:clamp(19px,2.05vw,24px);line-height:1.6;font-weight:700;letter-spacing:-.01em;
+  padding-left:20px;border-left:3px solid var(--red);max-width:34em;
+}
+.claim b{color:var(--red)}
+
+/* 图形框 */
+figure.fig{
+  background:#fff;border:1px solid var(--line);border-radius:6px;
+  padding:26px 28px 20px;box-shadow:var(--shadow-s);position:relative;overflow:hidden;min-width:0;
+}
+figure.fig svg{width:100%;height:auto;display:block;overflow:visible}
+figure.fig figcaption{
+  font-size:12.6px;line-height:1.75;color:var(--mute);margin-top:14px;
+  padding-top:12px;border-top:1px dashed var(--line);
+  display:flex;gap:8px;align-items:flex-start;
+}
+figure.fig figcaption b{color:var(--ink2);font-weight:700;white-space:nowrap}
+.fig-label{
+  position:absolute;top:16px;right:20px;font-size:10px;letter-spacing:.2em;
+  color:var(--faint);font-weight:600;
+}
+
+/* 案例卡 */
+.cases{display:grid;gap:14px}
+.case{
+  background:#fff;border:1px solid var(--line);border-radius:5px;
+  padding:20px 24px;position:relative;overflow:hidden;
+  transition:border-color .35s,box-shadow .35s,transform .35s;
+}
+.case:hover{border-color:var(--line2);box-shadow:var(--shadow-s);transform:translateX(3px)}
+.case::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--line2);
+  transition:background .35s;
+}
+.case:hover::before{background:var(--red)}
+.case__top{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.case__name{font-size:15.5px;font-weight:800;letter-spacing:-.005em}
+.case__who{font-size:12px;color:var(--mute);letter-spacing:.03em}
+.case__txt{font-size:14.4px;line-height:1.88;color:var(--ink2);max-width:44em}
+.case__txt b{color:var(--ink);font-weight:700}
+.case__res{
+  margin-top:10px;padding:9px 13px;background:var(--paper2);border-radius:3px;
+  font-size:13.4px;line-height:1.75;color:var(--ink2);max-width:46em;
+}
+.case__res b{color:var(--red);font-weight:800}
+
+/* 要点列表 */
+.pts{display:grid;gap:0}
+.pts li{
+  list-style:none;display:grid;grid-template-columns:26px 1fr;gap:0 6px;
+  padding:12px 0;border-bottom:1px solid var(--line);font-size:14.6px;line-height:1.85;color:var(--ink2);
+}
+.pts li:last-child{border-bottom:none}
+.pts li em{
+  font-style:normal;font-family:var(--serif);font-style:italic;color:var(--faint);
+  font-size:14px;line-height:1.9;
+}
+.pts li b{color:var(--ink);font-weight:700}
+.pts li > span{max-width:42em}
+
+/* 动作条 */
+.action-bar{
+  display:flex;gap:18px;align-items:flex-start;padding:18px 22px;
+  background:var(--dark);color:#EFE9DD;border-radius:5px;
+}
+.action-bar__k{
+  font-size:10px;letter-spacing:.22em;color:rgba(239,233,221,.45);font-weight:700;
+  white-space:nowrap;padding-top:3px;
+}
+.action-bar__v{font-size:14.6px;line-height:1.8;color:#F0EADC;max-width:52em}
+.action-bar__v b{color:#F3D9A8;font-weight:700}
+
+/* ============================================================
+   模型库
+   ============================================================ */
+.models{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:48px}
+.model{
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:26px 28px 24px;
+  position:relative;overflow:hidden;transition:box-shadow .4s,transform .4s;
+}
+.model:hover{box-shadow:var(--shadow-m);transform:translateY(-3px)}
+.model__idx{
+  font-family:var(--serif);font-style:italic;font-size:12px;color:var(--faint);
+  letter-spacing:.1em;margin-bottom:10px;display:flex;justify-content:space-between;
+}
+.model__idx span:last-child{font-family:var(--sans);font-style:normal;letter-spacing:.16em;font-size:10px}
+.model h4{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.3;margin-bottom:12px}
+.model__def{
+  font-size:14.2px;line-height:1.88;color:var(--ink2);padding-bottom:14px;
+  border-bottom:1px dashed var(--line);
+}
+.model__def b{color:var(--ink);font-weight:700}
+.model dl{margin-top:14px;display:grid;gap:9px}
+.model dt{
+  font-size:10.5px;letter-spacing:.16em;color:var(--faint);font-weight:700;
+  display:flex;align-items:center;gap:7px;
+}
+.model dt::before{content:"";width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.model dd{font-size:13.2px;line-height:1.78;color:var(--ink2);padding-left:12px}
+.model--a dt::before{background:var(--amber)}
+.model--b dt::before{background:var(--red)}
+.model--c dt::before{background:var(--violet)}
+.model--d dt::before{background:var(--teal)}
+.model__one{
+  margin-top:16px;padding:10px 14px;background:var(--paper2);border-radius:3px;
+  font-size:13px;line-height:1.7;color:var(--ink);font-weight:600;
+}
+
+/* ============================================================
+   SOP
+   ============================================================ */
+.sop{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:48px}
+.sop__item{border:1px solid var(--line);border-radius:6px;padding:24px 26px;background:#fff}
+.sop__h{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.sop__h b{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--red);font-weight:400}
+.sop__h h4{font-size:17.5px;font-weight:800;letter-spacing:-.005em}
+.sop__when{font-size:12px;color:var(--faint);margin-bottom:16px;line-height:1.7}
+.sop__steps{counter-reset:s;display:grid;gap:0}
+.sop__steps li{
+  list-style:none;counter-increment:s;position:relative;padding:9px 0 9px 34px;
+  font-size:13.8px;line-height:1.78;color:var(--ink2);
+}
+.sop__steps li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:9px;
+  font-family:var(--serif);font-style:italic;font-size:12px;color:#9C9385;font-weight:700;
+}
+.sop__steps li::after{
+  content:"";position:absolute;left:6px;top:26px;bottom:-4px;width:1px;background:#DCD4C3;
+}
+.sop__steps li:last-child::after{display:none}
+.sop__steps li b{color:var(--ink);font-weight:700}
+
+/* ============================================================
+   工具卡
+   ============================================================ */
+.tools{display:grid;gap:14px;margin-top:48px}
+.tool{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:0}
+.tool summary{
+  cursor:pointer;padding:20px 24px;display:flex;align-items:center;gap:16px;
+  list-style:none;transition:background .3s;
+}
+.tool summary::-webkit-details-marker{display:none}
+.tool summary:hover{background:var(--paper2)}
+.tool__n{
+  font-family:var(--serif);font-style:italic;font-size:13px;color:var(--faint);
+  width:30px;flex-shrink:0;
+}
+.tool__t{font-size:16.5px;font-weight:800;flex:1;min-width:0;letter-spacing:-.005em}
+.tool__hint{font-size:12px;color:var(--faint);display:inline;margin-left:16px;font-weight:400;letter-spacing:0}
+.tool summary::after{
+  content:"展开模板";font-size:11px;letter-spacing:.06em;color:var(--faint);
+  border:1px solid var(--line);padding:3px 10px;border-radius:20px;flex-shrink:0;
+  transition:color .3s,border-color .3s;
+}
+.tool[open] summary::after{content:"收起";color:var(--red);border-color:rgba(178,58,46,.3)}
+.tool__body{padding:0 24px 24px;border-top:1px solid var(--line);min-width:0}
+.tool__why{
+  display:grid;grid-template-columns:1fr 1fr;gap:0 26px;margin:20px 0 18px;
+  font-size:13.4px;line-height:1.8;color:var(--ink2);
+  border-left:2px solid var(--line);padding-left:18px;
+}
+.tool__why b{display:block;font-size:10.5px;letter-spacing:.18em;color:var(--faint);
+  margin-bottom:5px;font-weight:700}
+.tpl{
+  position:relative;background:#191713;border-radius:4px;padding:20px 22px;
+  overflow-x:auto;min-width:0;max-width:100%;
+}
+.tpl pre{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  font-size:13.4px;line-height:2.02;color:#DCD5C4;white-space:pre;letter-spacing:.01em;
+}
+.copy{
+  position:absolute;top:10px;right:10px;background:rgba(239,233,221,.09);
+  border:1px solid rgba(239,233,221,.18);color:#D9D2C2;font-size:10.5px;
+  padding:4px 10px;border-radius:3px;cursor:pointer;font-family:var(--sans);
+  letter-spacing:.06em;transition:background .25s,color .25s;
+}
+.copy:hover{background:rgba(239,233,221,.18)}
+.copy.ok{background:rgba(14,110,102,.55);color:#fff;border-color:transparent}
+
+/* ============================================================
+   案例库
+   ============================================================ */
+.caselib{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:44px}
+.cl{
+  border:1px solid var(--line);border-radius:5px;padding:16px 18px;background:#fff;
+  transition:border-color .3s,transform .3s,box-shadow .3s;position:relative;
+}
+.cl:hover{border-color:var(--line2);transform:translateY(-3px);box-shadow:var(--shadow-s)}
+.cl__no{
+  font-family:var(--serif);font-style:italic;font-size:11px;color:var(--faint);
+  letter-spacing:.05em;
+}
+.cl__n{font-size:14.5px;font-weight:800;margin:3px 0 8px;line-height:1.4;letter-spacing:-.005em}
+.cl__r{font-size:12.6px;line-height:1.75;color:var(--mute)}
+.cl__r b{color:var(--red);font-weight:800}
+.cl__tag{
+  display:inline-block;margin-top:10px;font-size:10px;letter-spacing:.1em;
+  color:var(--faint);border-top:1px solid var(--line);padding-top:8px;width:100%;
+}
+
+/* ============================================================
+   金句墙
+   ============================================================ */
+.quotes{columns:3;column-gap:18px;margin-top:48px}
+.q{
+  break-inside:avoid;margin-bottom:18px;padding:22px 24px;background:#fff;
+  border:1px solid var(--line);border-radius:5px;position:relative;
+  transition:transform .4s,box-shadow .4s,border-color .4s;
+}
+.q:hover{transform:translateY(-3px);box-shadow:var(--shadow-m);border-color:rgba(178,58,46,.3)}
+.q p{font-size:14.6px;line-height:1.92;color:var(--ink)}
+.q p::before{
+  content:"“";font-family:var(--serif);font-size:34px;line-height:0;
+  color:var(--line2);margin-right:2px;vertical-align:-6px;
+}
+.q cite{
+  display:block;margin-top:12px;font-size:11px;letter-spacing:.12em;
+  color:var(--faint);font-style:normal;
+}
+.q--big{background:var(--dark);border-color:transparent}
+.q--big p{color:#F3EDE0;font-size:19px;font-weight:700;line-height:1.7}
+.q--big p::before{color:rgba(239,233,221,.55)}
+.q--big cite{color:rgba(239,233,221,.45)}
+.q--red{border-color:rgba(178,58,46,.35);background:#FDF7F3}
+.q--red p{color:var(--red);font-weight:700}
+
+/* ============================================================
+   边界 / 警示
+   ============================================================ */
+.warn{
+  border:1px solid rgba(178,58,46,.28);background:#FCF6F2;border-radius:6px;
+  padding:30px 32px;margin-top:44px;position:relative;overflow:hidden;
+}
+.warn__h{
+  display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.2em;
+  color:var(--red);font-weight:700;margin-bottom:18px;
+}
+.warn__h::before{
+  content:"!";width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:0;
+}
+.warn--soft .warn__h::before{background:var(--mute)}
+.pit{display:grid;grid-template-columns:repeat(2,1fr);gap:0 30px}
+.pit > div{padding:14px 0;border-top:1px dashed rgba(178,58,46,.22)}
+.pit h5{font-size:14.5px;font-weight:800;margin-bottom:6px;color:var(--ink)}
+.pit p{font-size:13.2px;line-height:1.8;color:var(--ink2)}
+.pit p b{color:var(--red)}
+
+/* ============================================================
+   行动清单
+   ============================================================ */
+.acts{display:grid;gap:0;margin-top:44px;border-top:1px solid var(--line)}
+.act{
+  display:grid;grid-template-columns:52px 1fr 130px;gap:0 20px;align-items:baseline;
+  padding:20px 0;border-bottom:1px solid var(--line);transition:background .3s,padding .3s;
+}
+.act:hover{background:var(--paper2);padding-left:10px}
+.act__n{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--line2)}
+.act__t{font-size:15.4px;line-height:1.8;color:var(--ink2)}
+.act__t b{color:var(--ink);font-weight:700}
+.act__w{font-size:11px;letter-spacing:.1em;color:var(--faint);text-align:right}
+.week{
+  margin-top:34px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;
+}
+.week__h{
+  padding:14px 22px;background:var(--paper2);font-size:11px;letter-spacing:.2em;
+  color:var(--mute);font-weight:700;border-bottom:1px solid var(--line);
+}
+.week__row{display:grid;grid-template-columns:64px 1fr;gap:0 16px;padding:12px 22px;border-bottom:1px dashed var(--line)}
+.week__row:last-child{border-bottom:none}
+.week__d{font-family:var(--serif);font-style:italic;font-size:12.5px;color:var(--red)}
+.week__c{font-size:13.6px;line-height:1.75;color:var(--ink2)}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.foot{background:var(--dark);color:#EFE9DD;padding:96px 0 56px;position:relative;overflow:hidden}
+.foot::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(700px 400px at 50% 0%,rgba(178,58,46,.16),transparent 65%);
+}
+.foot__q{
+  font-size:clamp(23px,3.1vw,38px);line-height:1.6;font-weight:700;letter-spacing:-.015em;
+  max-width:26em;position:relative;z-index:1;
+}
+.foot__q em{font-style:normal;color:#E4705F}
+.foot__meta{
+  margin-top:52px;padding-top:26px;border-top:1px solid rgba(239,233,221,.16);
+  display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  font-size:11.5px;letter-spacing:.1em;color:rgba(239,233,221,.45);position:relative;z-index:1;
+}
+.foot__meta b{color:rgba(239,233,221,.8);font-weight:600}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width:1120px){
+  .rail{display:none}
+  .hero__inner{grid-template-columns:1fr;gap:20px;padding:96px 0 80px}
+  .statue{max-width:320px;margin:0 auto}
+  .chapter__inner{grid-template-columns:1fr;gap:30px}
+  .chapter__aside{position:relative;top:0;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+  .chapter__no{font-size:64px;margin-bottom:0}
+  .chapter__aside .kpi{margin:0;border:none;padding:0}
+  .models,.sop{grid-template-columns:1fr}
+  .caselib{grid-template-columns:repeat(2,1fr)}
+  .quotes{columns:2}
+}
+@media (max-width:760px){
+  body{font-size:15.5px}
+  .wrap{padding:0 22px}
+  .hero__inner{padding-top:78px;padding-bottom:64px}
+  .hero__meta{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 8px}
+  .hero__meta div{font-size:10px;letter-spacing:.08em}
+  .hero__meta div b{font-size:23px}
+  .statue svg{max-width:280px}
+  .hero__scroll{display:none}
+  .blk{padding:72px 0}
+  .paradox{grid-template-columns:1fr;gap:30px}
+  .pillars3{grid-template-columns:1fr}
+  .sec-head{grid-template-columns:1fr;gap:8px}
+  .sec-head__no{font-size:48px;display:flex;align-items:baseline;gap:12px}
+  .sec-head__no span{margin-top:0}
+  .caselib{grid-template-columns:1fr}
+  .quotes{columns:1}
+  .pit{grid-template-columns:1fr}
+  .tool__why{grid-template-columns:1fr}
+  .act{grid-template-columns:34px 1fr;gap:0 12px}
+  .act__w{display:none}
+  .chapter{padding:64px 0}
+  .figure-nums{gap:28px}
+  .hero__meta{gap:0 22px}
+}
+
+/* ============================================================
+   讲义版新增：承接 / 过渡 / 说明
+   ============================================================ */
+.bridge{
+  display:grid;grid-template-columns:96px 1fr;gap:0 16px;align-items:start;
+  background:linear-gradient(90deg,rgba(243,239,230,.9),rgba(243,239,230,.35));
+  border-left:3px solid var(--line2);border-radius:0 4px 4px 0;
+  padding:18px 22px;font-size:14.2px;line-height:1.9;color:var(--ink2);
+}
+.bridge .k{
+  font-size:10px;letter-spacing:.2em;color:var(--faint);font-weight:700;
+  padding-top:4px;white-space:nowrap;
+}
+.bridge b{color:var(--ink);font-weight:700}
+.turn{
+  font-size:14.8px;line-height:1.92;color:var(--mute);max-width:44em;
+  border-top:1px dashed var(--line2);padding-top:20px;
+}
+.turn b{color:var(--red);font-weight:700}
+.chapter__aside .kpi b{letter-spacing:-.01em}
+.claim{max-width:36em}
+.claim span{color:var(--ink2)}
+.figure-nums .fnum b{font-variant-numeric:tabular-nums}
+
+/* 行宽：讲义版正文比速查版更宽一档，减少右侧空档 */
+.body-copy{max-width:47em}
+.body-copy + .body-copy{margin-top:17px}
+.lead{max-width:44em}
+.case__txt{max-width:47em}
+.case__txt + .case__txt{margin-top:12px}
+.case{padding:22px 26px}
+.case__res{max-width:47em}
+.cal div{font-size:12.2px}
+.act__n{color:#B3A996;font-size:19px}
+.act__t{font-size:15.2px}
+.warn--mine .warn__h{color:var(--mute)}
+.warn--mine .warn__h::before{background:var(--mute)}
+figure.fig figcaption{display:block;font-size:12.8px;line-height:1.8}
+figure.fig figcaption b{display:inline;white-space:normal;margin-right:6px}
+
+/* 主线竖链 */
+.vchain{margin-top:38px;border-top:1px solid var(--line)}
+.vstep{
+  display:grid;grid-template-columns:58px 1fr;gap:0 16px;
+  padding:18px 0;border-bottom:1px solid var(--line);
+}
+.vstep__n{
+  font-family:var(--serif);font-style:italic;font-size:23px;line-height:1.15;
+  color:var(--line2);padding-top:1px;
+}
+.vstep__h{font-size:17px;font-weight:800;letter-spacing:-.005em;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.vstep__h i{
+  font-style:normal;font-size:10.5px;letter-spacing:.16em;color:var(--faint);font-weight:600;
+}
+.vstep__why{font-size:14.2px;line-height:1.88;color:var(--ink2);margin-top:7px;max-width:46em}
+.vstep__why b{color:var(--ink);font-weight:700}
+.vloop{
+  margin-top:24px;padding:16px 20px;border:1px dashed rgba(178,58,46,.34);
+  background:#FDF7F3;border-radius:4px;font-size:14px;line-height:1.85;color:var(--ink2);
+}
+.vloop b{color:var(--red)}
+
+/* 两条路：卡片并列 */
+.roadcards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.roadcards .road-card + .road-card{margin-top:0}
+
+/* 需要 vs 想要 */
+.vs{
+  display:grid;grid-template-columns:1fr 72px 1fr;
+  border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#fff;margin-top:10px;
+}
+.vs > div{
+  padding:13px 20px;font-size:14.4px;color:var(--ink2);
+  border-top:1px solid var(--line);display:flex;align-items:center;
+}
+.vs > div:nth-child(-n+3){border-top:0}
+.vs__l{justify-content:flex-end;text-align:right;background:#FBF9F5}
+.vs__r{justify-content:flex-start;background:#FAF8FE}
+.vs__c{justify-content:center;background:#FDFCF9;color:var(--faint);font-size:11px}
+.vs__h{font-size:11px;letter-spacing:.24em;font-weight:700;padding-top:15px;padding-bottom:15px}
+.vs__h.vs__l{color:var(--mute);background:#F3EFE6}
+.vs__h.vs__r{color:#5B47A8;background:#F1EDF9}
+.vs__h.vs__c{background:#F6F3EC}
+/* 三种日子 */
+.dayrows{border-top:1px solid var(--line);margin-top:32px}
+.dayrow{
+  display:grid;grid-template-columns:128px 1fr;gap:0 26px;
+  padding:22px 0;border-bottom:1px solid var(--line);align-items:start;
+}
+.dayrow__k{font-size:15.5px;font-weight:800;line-height:1.5;letter-spacing:.01em}
+.dayrow__k span{
+  display:block;font-size:9.5px;letter-spacing:.16em;color:var(--faint);
+  font-weight:600;margin-top:6px;
+}
+.dayrow p{font-size:14.4px;line-height:1.92;color:var(--ink2);max-width:44em}
+.dayrow p b{color:var(--ink);font-weight:700}
+.dayrow__e{
+  margin-top:10px;font-size:12.8px;line-height:1.8;color:var(--mute);
+  border-left:2px solid var(--line2);padding-left:12px;max-width:44em;
+}
+.dayrow__e b{color:var(--ink2)}
+
+/* 日历 */
+.cal{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:6px}
+.cal div{
+  height:40px;border-radius:2px;background:#F5F1E7;position:relative;
+  opacity:0;transform:scale(.7);transition:opacity .4s,transform .4s;
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;
+  font-family:var(--serif);font-style:italic;color:#B9B0A2;border:1px solid transparent;
+}
+.cal.in div{opacity:1;transform:scale(1)}
+.cal .free{background:#FBEBD2;color:#8A4B08;border-color:#F0D6B0}
+.cal .focus{background:#E9E4F7;color:#4A3F86;border-color:#DAD3F0}
+.cal .buffer{background:#E1F0ED;color:#0B5E56;border-color:#C8E2DD}
+.cal .rest{background:#F5F1E7;color:#C0B8A8}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:16px;font-size:11.5px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:2px;display:block}
+
+@media (max-width:760px){
+  .bridge{grid-template-columns:1fr;gap:6px}
+  .bridge .k{padding-top:0}
+  .vstep{grid-template-columns:40px 1fr;gap:0 10px}
+  .vstep__n{font-size:19px}
+  .roadcards{grid-template-columns:1fr}
+  .vs{grid-template-columns:1fr 40px 1fr}
+  .vs > div{padding:12px 14px;font-size:13.6px}
+  .dayrow{grid-template-columns:1fr;gap:8px}
+  .hero__kicker{font-size:9.5px;letter-spacing:.2em}
+  .hero h1 .small{font-size:.34em}
+  .cal{grid-template-columns:repeat(6,1fr)}
+}
+</style><body>
+
+<div class="progress"><div class="progress__bar" id="pbar"></div></div>
+<nav class="rail" id="rail">
+  <a href="#howto"><b>00</b><i>怎么读这一页</i></a>
+  <a href="#map"><b>01</b><i>全书一条主线</i></a>
+  <a href="#ch0"><b>02</b><i>序 · 大卫与凿子</i></a>
+  <a href="#ch1"><b>03</b><i>第一步 · 目标</i></a>
+  <a href="#ch2"><b>04</b><i>第二步 · 标准</i></a>
+  <a href="#ch3"><b>05</b><i>第三步 · 动机</i></a>
+  <a href="#ch4"><b>06</b><i>第四步 · 参照系</i></a>
+  <a href="#ch5"><b>07</b><i>第五步 · 时间</i></a>
+  <a href="#ch6"><b>08</b><i>第六步 · 团队</i></a>
+  <a href="#limits"><b>09</b><i>边界与坑</i></a>
+  <a href="#close"><b>10</b><i>收束 · 画叉</i></a>
+  <a href="#acts"><b>11</b><i>今晚能做的</i></a>
+  <a href="#appendix"><b>12</b><i>速查附录</i></a>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero__grid"></div>
+  <div class="wrap wrap--wide hero__inner">
+    <div>
+      <div class="hero__kicker">丹·沙利文 &nbsp;·&nbsp; 本杰明·哈迪 &nbsp;·&nbsp; 图文讲义</div>
+      <h1>为什么<span class="num">10</span>倍增长<br>比<span class="num">2</span>倍更容易
+        <span class="small">一份不需要翻原书，也能从头读到尾的知识图谱</span>
+      </h1>
+      <p class="hero__sub">
+        这本书讲的事情违反常识：越想翻倍，越难；越想翻十倍，路反而清楚了。<br>
+        不是玄学。是因为 <b>2 倍目标留给你一百条路，10 倍目标只留一条</b>。<br>
+        这一页把整本书拆成六步，每步一个完整故事，每步都告诉你：<b>它接的是什么，它解不了什么</b>。
+      </p>
+      <div class="hero__meta">
+        <div><b>6</b>级台阶</div>
+        <div><b>31</b>个案例</div>
+        <div><b>6</b>个模型</div>
+        <div><b>4</b>套流程</div>
+        <div><b>5</b>张模板</div>
+        <div><b>45</b>分钟读完</div>
+      </div>
+    </div>
+    <div class="statue">
+      <svg viewBox="0 0 340 420" role="img" aria-label="一块大理石中逐渐显出人形">
+        <defs>
+          <linearGradient id="stoneG" x1=".1" y1="0" x2=".9" y2="1">
+            <stop offset="0" stop-color="#3E362C"/><stop offset=".45" stop-color="#2E2720"/><stop offset="1" stop-color="#221C16"/>
+          </linearGradient>
+          <linearGradient id="davidG" x1=".15" y1=".05" x2=".9" y2=".95">
+            <stop offset="0" stop-color="#F4EBD8"/>
+            <stop offset=".42" stop-color="#E0D3B6"/>
+            <stop offset=".72" stop-color="#C6B795"/>
+            <stop offset="1" stop-color="#A69877"/>
+          </linearGradient>
+          <radialGradient id="glowG" cx=".46" cy=".42" r=".6">
+            <stop offset="0" stop-color="#E4705F" stop-opacity=".26"/>
+            <stop offset="1" stop-color="#E4705F" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="slabClip">
+            <path d="M50 46 L290 46 L286 372 L54 372 Z"/>
+          </clipPath>
+        </defs>
+
+        <ellipse cx="170" cy="382" rx="132" ry="22" fill="#000" opacity=".34"/>
+        <circle cx="170" cy="200" r="168" fill="url(#glowG)"/>
+
+        <!-- 石料 -->
+        <path d="M50 46 L290 46 L286 372 L54 372 Z" fill="url(#stoneG)"/>
+        <path d="M50 46 L290 46 L286 372 L54 372 Z" fill="none" stroke="#4C4237" stroke-width="1.2"/>
+        <g clip-path="url(#slabClip)" stroke="#574C3E" stroke-width="1" opacity=".55" fill="none">
+          <path d="M54 118 L286 112"/>
+          <path d="M54 214 L286 208"/>
+          <path d="M54 306 L286 300"/>
+          <path d="M96 46 L92 372"/>
+          <path d="M246 46 L250 372"/>
+        </g>
+
+        <!-- 人形（在石中） -->
+        <g clip-path="url(#slabClip)">
+          <g fill="url(#davidG)">
+            <!-- 头 -->
+            <ellipse cx="170" cy="112" rx="20.5" ry="24.5"/>
+            <!-- 颈 -->
+            <path d="M161 132 L179 132 L180 152 L160 152 Z"/>
+            <!-- 躯干 -->
+            <path d="M170 148
+                     C152 148 141 158 137 175
+                     L132 246
+                     C132 256 140 261 152 261
+                     L188 261
+                     C200 261 208 256 208 246
+                     L203 175
+                     C199 158 188 148 170 148 Z"/>
+            <!-- 左臂 / 右臂 -->
+            <path d="M138 174 C131 186 128 208 127 232 L126 262 C126 268 130 271 135 271 C140 271 143 268 143 262 L145 230 C146 208 148 190 152 180 Z"/>
+            <path d="M202 174 C209 186 212 208 213 232 L214 262 C214 268 210 271 205 271 C200 271 197 268 197 262 L195 230 C194 208 192 190 188 180 Z"/>
+            <!-- 腿 -->
+            <path d="M153 258 L167 258 L167 348 C167 354 164 357 159 357 C154 357 152 354 152 348 Z"/>
+            <path d="M173 258 L187 258 L188 348 C188 354 186 357 181 357 C176 357 173 354 173 348 Z"/>
+          </g>
+
+          <!-- 明暗 -->
+          <path d="M208 176 L203 246 C203 256 195 261 188 261 L188 148 C199 150 205 158 208 176 Z"
+                fill="#8B7C5E" opacity=".28"/>
+          <path d="M132 246 L137 175 C139 164 145 156 154 152 L160 152 L160 261 L152 261 C140 261 132 256 132 246 Z"
+                fill="#FFF9E9" opacity=".22"/>
+          <path d="M152 168 C148 200 148 232 150 258" stroke="#8B7C5E" stroke-width="1" opacity=".35" fill="none"/>
+
+          <!-- 凿痕 -->
+          <g stroke="#8B7C5E" stroke-width="1" opacity=".45" fill="none">
+            <path d="M120 176 l-10 -6"/>
+            <path d="M116 214 l-9 -3"/>
+            <path d="M222 188 l10 -5"/>
+            <path d="M224 232 l9 2"/>
+            <path d="M158 366 l-6 8"/>
+          </g>
+        </g>
+
+        <!-- 未凿完的轮廓线 -->
+        <path class="david-edge" stroke-linecap="round" fill="none"
+              d="M170 88
+                 C158 88 149.5 99 149.5 112
+                 C149.5 123 153 131 159 136
+                 L137 148
+                 C126 156 120 168 118 184"/>
+        <path class="david-edge" stroke-linecap="round" fill="none"
+              d="M170 88
+                 C183 88 191 99 191 112
+                 C191 123 187 131 181 136
+                 L203 148
+                 C214 156 220 168 222 184"/>
+
+        <g opacity=".5">
+          <circle class="chip" cx="250" cy="150" r="1.6" style="animation-delay:0s"/>
+          <circle class="chip" cx="86" cy="238" r="2" style="animation-delay:.7s"/>
+          <circle class="chip" cx="264" cy="268" r="1.4" style="animation-delay:1.4s"/>
+          <circle class="chip" cx="120" cy="120" r="1.8" style="animation-delay:2.1s"/>
+          <circle class="chip" cx="212" cy="320" r="1.5" style="animation-delay:2.8s"/>
+        </g>
+      </svg>
+      <div class="statue__cap">「我只是去掉了不属于大卫的部分」</div>
+    </div>
+  </div>
+  <div class="hero__scroll">向下<span></span></div>
+</header>
+
+<!-- ============ 怎么读 ============ -->
+<section class="blk" id="howto">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-head__no">00<span>HOW TO READ</span></div>
+      <div>
+        <div class="eyebrow c">先看这里</div>
+        <h2 class="h2">这一页是<em>替代不了原书</em>的，但它能让你不看书也读懂</h2>
+        <p class="lead">
+          上一版我把它做成了“速查海报”：结构全、案例只留名字。结果你反馈看不懂——这是对的，
+          因为速查表假设你已经读过书。<b>这一版换了做法：把每个概念为什么被提出、每个案例到底发生了什么，都写全。</b>
+          代价是它变长了，好处是你不再需要先有背景知识。
+        </p>
+      </div>
+    </div>
+
+    <div class="pillars3">
+      <div class="pillar p1c rv">
+        <div class="pillar__body">
+          <div class="pillar__no">路径 A · 约 10 分钟</div>
+          <div class="pillar__name" style="font-size:22px">只读主线</div>
+          <p class="pillar__desc">
+            读完下面那张<b>因果链</b>，再看每一章末尾的「一句话记住」。你会得到这本书的骨架：
+            六步之间的先后关系，以及每一步为什么必须在前一步之后。
+          </p>
+          <div class="pillar__where">适合：先判断这本书值不值得读</div>
+        </div>
+      </div>
+      <div class="pillar p2c rv">
+        <div class="pillar__body">
+          <div class="pillar__no">路径 B · 约 40 分钟</div>
+          <div class="pillar__name" style="font-size:22px">按顺序读六步</div>
+          <p class="pillar__desc">
+            每章开头有一段「<b>承接</b>」，说明上一章卡在哪、这一章必须回答什么；
+            结尾有一段「<b>这一章解不了什么</b>」，把你交给下一章。顺着这两条线走，逻辑不会断。
+          </p>
+          <div class="pillar__where">适合：想真正理解这套方法</div>
+        </div>
+      </div>
+      <div class="pillar p3c rv">
+        <div class="pillar__body">
+          <div class="pillar__no">路径 C · 约 90 分钟</div>
+          <div class="pillar__name" style="font-size:22px">连案例一起读</div>
+          <p class="pillar__desc">
+            每个案例都按「<b>他是谁 → 当时什么处境 → 做了什么决定 → 结果如何 → 说明什么</b>」写全。
+            读完再做最后的六件事。这一条路径基本等价于读原书。
+          </p>
+          <div class="pillar__where">适合：准备动手改业务的人</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar rv" style="margin-top:36px">
+      <div class="action-bar__k">先说清楚</div>
+      <div class="action-bar__v">
+        这一页里的所有案例、数字、引语都来自原书，没有编造；<b>只有第九节「边界与坑」里标注了“我加的”那几段，是原书没写、由我补的判断</b>。
+        作者是教练，书里案例全是他的成功客户，这一点会直接影响你怎么用这本书——第九节会专门讲。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 主线 ============ -->
+<section class="blk blk--paper2" id="map">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-head__no">01<span>THE SPINE</span></div>
+      <div>
+        <div class="eyebrow c">全书一条线</div>
+        <h2 class="h2">六个台阶，<em>一条因果链</em></h2>
+        <p class="lead">
+          这本书不是六个并列的方法，是六个前后咬合的台阶。<b>顺序不能换</b>：
+          没有第一步的减法，第二步的标准就是空话；没有第三步的动机，你砍不动；
+          没有第四步的参照系，你走到一半会崩。下面这六个台阶，就是整本书的骨架。
+        </p>
+      </div>
+    </div>
+
+    <div class="vchain rv">
+      <div class="vstep">
+        <div class="vstep__n" style="color:#C2761B">01</div>
+        <div>
+          <div class="vstep__h">目标 <i>把目标当过滤器</i></div>
+          <p class="vstep__why">目标不拉大，你分不清 20% 和 80%——因为目标很小时，你几乎不需要改变现在做的任何事。<b>目标的功能不是激励你，是替你删掉选项。</b></p>
+        </div>
+      </div>
+      <div class="vstep">
+        <div class="vstep__n" style="color:#C2761B">02</div>
+        <div>
+          <div class="vstep__h">标准 <i>把标准当身份</i></div>
+          <p class="vstep__why">看清了该砍什么，<b>但你不敢</b>。因为你怕砍完活不下去。所以要把“客户能不能接受”换成“我认不认可”——标准不是筛子，是身份声明。</p>
+        </div>
+      </div>
+      <div class="vstep">
+        <div class="vstep__n" style="color:#5B47A8">03</div>
+        <div>
+          <div class="vstep__h">动机 <i>从需要到想要</i></div>
+          <p class="vstep__why">敢砍的理由不能来自“我需要”，只能来自“我想要”。<b>需要要证明，想要只要创造。</b>这一步决定你能走多远，而不是走多快。</p>
+        </div>
+      </div>
+      <div class="vstep">
+        <div class="vstep__n" style="color:#5B47A8">04</div>
+        <div>
+          <div class="vstep__h">参照系 <i>收获 + 函数</i></div>
+          <p class="vstep__why">路上你一定会被差距压垮：每天拿现状跟十倍目标比，比一年就崩了。<b>所以要换尺子——用理想指方向，用起点量距离。</b></p>
+        </div>
+      </div>
+      <div class="vstep">
+        <div class="vstep__n" style="color:#0E6E66">05</div>
+        <div>
+          <div class="vstep__h">时间 <i>凯洛斯时刻</i></div>
+          <p class="vstep__why">方向清楚了，你会发现没有整块时间。所以要先拆掉“时间恒定”这个前提：<b>一天真能产出十天的价值，但前提是那一天的性质不一样。</b></p>
+        </div>
+      </div>
+      <div class="vstep">
+        <div class="vstep__n" style="color:#0E6E66">06</div>
+        <div>
+          <div class="vstep__h">团队 <i>谁，而非如何</i></div>
+          <p class="vstep__why">腾出来的时间如果没人接活，只会变成新的焦虑。<b>你交出去的东西，才会长成别人。</b>这一步决定你能否重复上面五步。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="vloop rv">
+      <b>回环：</b>每一轮你交出去的 80%，就是下一轮的起点。所以 2 倍不是另一条路，它只是这条路上的一个踏板——你站在哪个位置，决定你看到的是“更多”还是“更少”。
+    </div>
+
+    <div class="claim rv" style="margin-top:40px">
+      这本书真正的论点只有一句：<b>不是做得更多，而是做得更少、更准、更狠。</b>
+      剩下六步，全是在解释“为什么少反而多”，以及“凭什么你砍得下去”。
+    </div>
+  </div>
+</section>
+
+<!-- ============ 序：大卫与凿子 ============ -->
+<section class="chapter" id="ch0">
+  <div class="wrap">
+    <div class="chapter__inner">
+      <aside class="chapter__aside">
+        <div class="chapter__no">序</div>
+        <div class="chapter__tag" style="background:#14120F">隐喻</div>
+        <div class="chapter__title">大卫不是被<br>加上去的</div>
+        <div class="chapter__sub">全书只有一个动作：凿掉。<br>难的不是凿，是知道凿哪里。</div>
+        <div class="kpi"><b>4</b><span>米开朗琪罗<br>从解剖到完工的年数</span></div>
+      </aside>
+
+      <div class="chapter__body">
+        <div class="bridge rv">
+          <span class="k">为什么从这里开始</span>
+          <div>
+            因为这本书的书名是个悖论：为什么 10 倍反而比 2 倍容易？
+            要理解它，得先接受一个反直觉的前提——<b>增长不是往上堆东西，是往下减东西</b>。
+            作者用米开朗琪罗讲这件事，我先把故事讲全。
+          </div>
+        </div>
+
+        <p class="body-copy">
+          一五〇一年，佛罗伦萨。教堂的工坊院子里躺着一块大理石，长五米多，人称“巨人”。
+          它在那里躺了三十九年。之前有两位雕塑家接过去，都放弃了——石头中间有一道裂纹，谁也不知道凿下去会不会整个裂开。
+          二十六岁的米开朗琪罗接下了它。
+        </p>
+
+        <p class="body-copy">
+          三年后，《大卫》完成。五米一七，整块石头，没有拼接。
+          后来有人问他怎么做到的，他给了一句被引用了五百年的话：
+          <b>“大卫本来就在石头里。我只是去掉了不属于大卫的部分。”</b>
+        </p>
+
+        <p class="body-copy">
+          很多人把这句话当成天才的谦辞。但它其实是一份工作方法的说明书，而且前面还有一段铺垫，书里没细讲，但很关键：
+          米开朗琪罗十七岁的时候，在修道院的停尸房里解剖尸体。他得到教会许可，前后解剖了几十具。
+          他画的不是人，是肌肉怎么附着在骨头上、筋腱怎么拉动关节、人在发力时哪块肉会绷起来。
+        </p>
+
+        <figure class="fig rv">
+          <span class="fig-label">FIG. 02</span>
+          <svg viewBox="0 0 1000 190" role="img" aria-label="米开朗琪罗从解剖到大卫的时间线">
+            <line x1="60" y1="110" x2="940" y2="110" stroke="#E1DACA" stroke-width="1.4"/>
+            <g font-family="-apple-system,PingFang SC,sans-serif">
+              <g>
+                <circle cx="140" cy="110" r="5" fill="#C2761B"/>
+                <text x="140" y="80" text-anchor="middle" fill="#1A1815" font-size="13" font-weight="800">1492</text>
+                <text x="140" y="140" text-anchor="middle" fill="#3A342E" font-size="11">17 岁，修道院解剖</text>
+                <text x="140" y="158" text-anchor="middle" fill="#7C746A" font-size="10">几十具尸体，画肌肉与骨</text>
+              </g>
+              <g>
+                <circle cx="420" cy="110" r="5" fill="#C2761B"/>
+                <text x="420" y="80" text-anchor="middle" fill="#1A1815" font-size="13" font-weight="800">1501</text>
+                <text x="420" y="140" text-anchor="middle" fill="#3A342E" font-size="11">26 岁，接下“巨人”</text>
+                <text x="420" y="158" text-anchor="middle" fill="#7C746A" font-size="10">前两位雕塑家已放弃</text>
+              </g>
+              <g>
+                <circle cx="700" cy="110" r="5" fill="#B23A2E"/>
+                <text x="700" y="80" text-anchor="middle" fill="#1A1815" font-size="13" font-weight="800">1504</text>
+                <text x="700" y="140" text-anchor="middle" fill="#3A342E" font-size="11">《大卫》完成</text>
+                <text x="700" y="158" text-anchor="middle" fill="#7C746A" font-size="10">5.17 米，整块石料</text>
+              </g>
+              <g>
+                <text x="880" y="80" text-anchor="middle" fill="#A79E92" font-size="11" font-style="italic">“去掉了</text>
+                <text x="880" y="98" text-anchor="middle" fill="#A79E92" font-size="11" font-style="italic">不属于大卫的部分”</text>
+              </g>
+            </g>
+            <path d="M78 110 L130 110" stroke="#C2761B" stroke-width="1.4" opacity=".4"/>
+            <path d="M720 110 L850 110" stroke="#E1DACA" stroke-width="1.4" stroke-dasharray="4 4"/>
+          </svg>
+          <figcaption>
+            <b>这条线说明什么</b>
+            他先花了十几年搞清楚“人体应该长什么样”，才有资格判断“哪块石头是多余的”。顺序是：<b>先在脑子里看见大卫，再动手凿。</b>这正好是这本书的六步结构——先有目标（看见），再有标准（判断），然后才是砍。
+          </figcaption>
+        </figure>
+
+        <div class="claim rv">
+          所以“减法”不是一个动作，是一个<b>判断力</b>的结果。
+          你看不见大卫，你凿掉的每一块都可能是手、是脸。
+        </div>
+
+        <p class="body-copy">
+          这就是为什么这本书要花六章讲六件事。它不是在教你“怎么更狠地砍”，它在教你<b>怎么长出那双能看见大卫的眼睛</b>。
+          六个台阶，本质上是六次“看得更清楚”。
+        </p>
+
+        <p class="body-copy">
+          顺便说一句：这个隐喻还有一层，作者在最后才点破——
+          <b>你自己就是那块石头。</b> 你要凿掉的不是客户、不是业务，是那些“不属于你”的身份、习惯和别人给你的标准。
+          这句话听起来有点鸡汤，但它在第三步（动机）和第四步（参照系）会变得非常具体。
+        </p>
+
+        <div class="turn rv">
+          但“凿掉”这句话，对大多数人是没用的。因为绝大多数人不是不知道该凿，是<b>根本不知道自己要雕什么</b>。
+          所以这本书没有从“怎么凿”开始，它从“为什么你越努力越被困住”开始——这就是第一章。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 第一步 目标 ============ -->
+<section class="chapter" id="ch1">
+  <div class="wrap">
+    <div class="chapter__inner">
+      <aside class="chapter__aside">
+        <div class="chapter__no">01</div>
+        <div class="chapter__tag" style="background:#C2761B">第一步 · 目标</div>
+        <div class="chapter__title">目标不是终点<br>是过滤器</div>
+        <div class="chapter__sub">定得不够大，你分不清<br>什么该留、什么该扔。</div>
+        <div class="kpi"><b>×4</b><span>卡森砍掉 95% 客户后<br>利润的变化</span></div>
+      </aside>
+
+      <div class="chapter__body">
+        <div class="bridge rv">
+          <span class="k">承接</span>
+          <div>
+            序章留下一个问题：<b>你根本不知道自己要雕什么。</b>
+            这一章要回答的是：为什么大多数人的目标定得“太小”，而目标太小为什么反而让人更累。
+            答案有点反直觉——<b>目标的作用不是激励你，是替你删掉选项。</b>
+          </div>
+        </div>
+
+        <p class="body-copy">
+          先看一个真实场景。有一次企业家思维团的会议上，营销专家乔·波利什抛出一个问题：
+        </p>
+
+        <p class="body-copy" style="padding-left:20px;border-left:2px solid var(--line2);color:var(--ink)">
+          “如果想将利润提高百分之十，你会怎么做？”
+        </p>
+
+        <p class="body-copy">
+          底下的人讨论得很热闹，因为答案太多了——砍成本、提价、加渠道、换供应商、做促销、裁人、上系统……
+          每个人都能说出五六条。这时约束理论专家艾伦·巴纳德博士开口了，他是小组里的一员。
+          他说：这个问题问得很糟糕。
+        </p>
+
+        <p class="body-copy">
+          “我可以采取无数种方法把利润提高百分之十。但这样的目标太小，<b>无法让人集中精力、也无法明确路径</b>。
+          如果你问‘你打算如何把利润增加十倍’，这个问题就好得多——因为实现十倍增长的方法寥寥无几，甚至只有一种。
+          事实上，你现在所做的所有事情，可能都无法帮助你实现这个目标。”
+        </p>
+
+        <div class="claim rv">
+          为什么“方法多”反而是坏事？因为<b>当你面前有一百条路，你没法选</b>。
+          你会焦虑、会开会、会做方案、会调研三个月，最后选一条最稳的——也就是最像过去那条。
+        </div>
+
+        <p class="body-copy">
+          而当你面前只有一条路，甚至看起来根本没路的时候，你反而会开始真正思考：我到底要什么？我必须放弃什么？
+          这就是“看似不可能的目标实际上最务实”的原因：<b>它过滤掉所有无效的方法，让真正有效的那条路显出来。</b>
+        </p>
+
+        <p class="body-copy">
+          巴纳德还给了一个特别漂亮的提问方式，我把它叫作<b>“除非”式提问</b>。
+          他问一位企业家：你想在十二个月内做到一百万美元利润，可能吗？“当然。”
+          那如果是一亿美元呢？“不可能。”
+          “所以这个目标看上去绝不可能，<b>除非</b>……为了在十二个月做到一亿美元，我们需要满足哪些条件？
+          你问问自己，怎么创造出这些‘除非’的条件，把不可能变成可能。”
+        </p>
+
+        <p class="body-copy">
+          注意这个句式的差别。你问“如何提高百分之十”时，大脑是在经验库里检索答案——那是<b>检索</b>。
+          你问“除非什么”时，大脑被迫去构建一个现在还不存在的世界——那才是<b>思考</b>。
+        </p>
+
+        <figure class="fig rv" style="margin-top:34px">
+          <span class="fig-label">FIG. 03</span>
+<svg viewBox="0 16 520 268" role="img" aria-label="两条路的拥挤程度对比">
+          <defs>
+            <linearGradient id="roadA" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#E7DFC9"/><stop offset="1" stop-color="#D5CAAC"/>
+            </linearGradient>
+            <linearGradient id="roadB" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#F5DFD7"/><stop offset="1" stop-color="#E8BFB2"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 2倍：宽路 -->
+          <path d="M28,86 L492,54 L492,116 L28,150 Z" fill="url(#roadA)"/>
+          <path d="M28,86 L492,54" stroke="#D6CDB8" stroke-width="1" fill="none"/>
+          <path d="M28,150 L492,116" stroke="#D6CDB8" stroke-width="1" fill="none"/>
+          <g id="crowd2"></g>
+          <text x="28" y="42" font-size="11" letter-spacing="2" fill="#A79E92" font-weight="600">2 倍的路 · 宽</text>
+          <text x="492" y="44" text-anchor="end" font-size="11" fill="#B9B0A2" letter-spacing="1">+10%</text>
+
+          <!-- 10倍：窄路 -->
+          <path d="M28,238 L492,206 L492,232 L28,266 Z" fill="url(#roadB)"/>
+          <path d="M28,238 L492,206" stroke="#E0B9AE" stroke-width="1" fill="none"/>
+          <path d="M28,266 L492,232" stroke="#E0B9AE" stroke-width="1" fill="none"/>
+          <g id="crowd10"></g>
+          <text x="28" y="196" font-size="11" letter-spacing="2" fill="#B23A2E" font-weight="700">10 倍的路 · 窄</text>
+          <text x="492" y="196" text-anchor="end" font-size="11" fill="#B23A2E" letter-spacing="1">×10</text>
+
+          <!-- 阶梯示意 -->
+          <g opacity=".5">
+            <path d="M420,252 L440,252 L440,220 L460,220" stroke="#B23A2E" stroke-width="1.5" fill="none"/>
+          </g>
+        </svg>
+          <figcaption>
+            <b>看这两条路</b>
+            上面那条宽路上挤满了人，每个人都在想“怎么比旁边那位快一点”；下面那条窄路上只有零星几个点。
+            不是说窄路轻松，是说<b>没人跟你挤</b>。2 倍是加力，10 倍是换路。
+          </figcaption>
+        </figure>
+
+        <div class="roadcards rv">
+          <div class="road-card road-card--a">
+            <h4>2 倍目标 <span>the crowded road</span></h4>
+            <p>
+              有一百种做法，所以你哪一种都会试一点。你优化的是“现在的生意”，改的是同一套动作的力度。
+              结果是：你和所有同行挤在同一条路上，谁也快不了。
+            </p>
+          </div>
+          <div class="road-card road-card--b">
+            <h4>10 倍目标 <span>the empty road</span></h4>
+            <p>
+              只有一两种做法，所以你必须换掉整套做法。你不优化旧路，你换路。
+              <b>看起来更难，但因为没人挤，实际更快。</b>
+            </p>
+          </div>
+        </div>
+
+        <p class="body-copy" style="margin-top:26px">
+          这不是比喻。作者的儿子卡勒布打网球，想进大学校队。有一天教练问他：“你为什么不考虑成为职业选手呢？”
+          这句话把他问住了，他从来没想过这个可能。
+        </p>
+
+        <p class="body-copy">
+          回家路上他爸一路追问：如果你决心走职业道路，这会改变你现在的训练方式吗？“也许会吧。”
+          那你现在这条路，会让你成为职业选手吗？“不会。”
+          如果目标是职业选手，你能找到一条实现它的路吗？“可能吧。”
+          那这条路，跟进军校队要走的路，一样吗？“不一样。”
+          <b>目标决定了过程。</b>
+        </p>
+
+        <p class="body-copy">
+          作者补了最关键的半句：<b>就算你只想进校队，你最好的选择也是按职业选手的标准来准备。</b>
+          因为在他们住的那个地区，能带到大学校队水平的教练很多，能带到职业水平的寥寥无几。
+          你按校队标准练，你会问“哪个教练便宜点”“一周练几次够用”；
+          你按职业标准练，你会问“我的反手是不是有结构性问题”“我的体能是不是压根不够”。
+          两个问题清单，产出完全不同的结果。
+        </p>
+
+        <div class="claim rv">
+          一句话：<b>实现 2 倍增长最简单的方式，就是去追求 10 倍增长。</b>这不是修辞，是路径问题。
+        </div>
+
+        <p class="body-copy">
+          这里就必须解释 80/20 法则了。帕累托法则大家都听过：百分之八十的结果来自百分之二十的原因。
+          但很多人卡在一个地方：<b>我怎么知道哪是那百分之二十？</b>作者说分两步，而大多数人走完第一步就停了。
+        </p>
+
+        <p class="body-copy">
+          <b>第一步，明确目标。</b>没目标，你连“重要”这个词都没法定义。
+          《爱丽丝梦游仙境》里爱丽丝在岔路口问柴郡猫该走哪条路，猫说：“这在很大程度上取决于你想去哪里。”
+          爱丽丝说：“我不太在乎去哪儿——”，猫说：“那走哪条路都无所谓。”
+        </p>
+
+        <p class="body-copy">
+          <b>第二步，把目标定得足够远。</b>这一步才是关键。
+          如果目标跟现状差别不大，你也分不出 20% 和 80%——因为目标很小时，你几乎不需要改变现在做的任何事。
+          只有当目标拉到十倍，那些无效的策略、无效的关系、无效的行为，才会变得显而易见，甚至荒谬可笑。
+        </p>
+
+        <div class="action-bar rv">
+          <div class="action-bar__k">原书原话</div>
+          <div class="action-bar__v">“唯有拓展未来，方能过好现在。”<br>
+          <span style="color:rgba(239,233,221,.62);font-size:13.4px">你不把未来拉远，现在就分不清轻重。站在十公里外回看今天，才知道哪些事根本不用做。</span></div>
+        </div>
+
+        <div class="eyebrow c" style="margin-top:44px">案例 · 一个人砍掉了 95% 的客户</div>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">卡森·霍姆奎斯特</span>
+              <span class="case__who">Stream Logistics 创始人 · 2012 年，26 岁</span>
+            </div>
+            <p class="case__txt">
+              他创办了一家建筑运输公司，五年里团队从三个人扩到三十个人。
+              同时他也去上了战略教练的课，去的时候每周工作五十小时，公司的事方方面面都参与，凡事亲力亲为。
+              他自己后来说，他陷入了过度管理的泥潭，而且意识到——<b>他自己就是公司发展的障碍。</b>
+              一个创始人每天忙着处理紧急事务，根本没时间想公司的未来；他越努力，公司越依赖他；公司越依赖他，他越没时间。
+              这是一个完美的闭环，也是一个完美的笼子。
+            </p>
+            <p class="case__txt">
+              他学到的第一件事是：要让公司实现 10 倍增长，必须先建立公司自主运营的体系。
+              于是他花了十八到二十四个月，组建了一支全新的领导团队，全面接手他原来做的事。
+              到 2019 年，团队四十人，实现了自我管理，他的日程表终于空了。
+              <b>然后他才有时间去干一件真正重要的事：看数据。</b>
+            </p>
+            <p class="case__txt">
+              他学了一个模型叫“你想成为谁的英雄”，作用是搞清楚自己最想服务哪一类客户。
+              他把客户分成两类：常规货运，占客户总数 95%，就是把设备从 A 点运到 B 点，没什么特别要求；
+              高风险货运，占 5%，需求又复杂又特殊，一个项目可能要五辆以上超大型拖车，在普通道路和高速上运输，还得警车护送。
+              数据出来的时候他愣了一下：<b>这 5% 的客户，贡献了超过 15% 的利润。</b>
+            </p>
+            <p class="case__txt">
+              而常规客户呢？服务质量再好也没用，因为建筑物流竞争太激烈，客户只看价格，谁便宜给谁。
+              那是一场永远打不完的价格战，客户随时会因为更低的报价跑掉。
+              于是他跟团队宣布：从今天起，我们不再增加任何一个常规货运客户，100% 的资源投到高风险货运上。
+            </p>
+            <p class="case__txt">
+              团队炸了。他们的逻辑很硬：高风险客户确实好，但你要放弃 95% 的客户和 85% 的利润，这风险太大。
+              销售代表抵触最厉害，因为他们手里的活跃潜在客户名单会从三四百个缩到三四十个。
+              这个说服过程花了六个月。
+            </p>
+            <p class="case__txt">
+              转向之后，他们发现两件事：第一，高风险货运客户的实际数量，比他们以为的多得多；
+              第二，这些客户的需求，比他们想象的复杂得多。
+              <b>也就是说，当你把标准提上去，市场会告诉你，符合标准的客户比你预估的多。</b>
+              这是我们直觉里最反的一条——我们总以为要求高了客户就少了。
+            </p>
+            <div class="case__res">
+              常规货运每单利润 260–280 美元，高风险货运每单超过 700 美元，有时是 700 的好几倍。
+              2019 年公司年收入 2200 万美元、95% 是常规客户；到 2022 年 10 月，常规客户降到 25% 以下，
+              两年半没加过一个新客户，年收入超过 <b>3600 万美元</b>。
+              而员工规模始终是 40 人，<b>盈利能力比 2019 年提高了 4 倍以上</b>。
+              更狠的一个后续：团队后来为了服务好这类客户，自己造了 75 辆新型大拖车，突破了原来的运力限制。
+            </div>
+            <p class="case__txt" style="margin-top:12px">
+              这个案例说明的不是“挑肥拣瘦”。书里的解释是：原来那些常规客户让团队进入了舒适区，任务日渐流程化，缺乏新挑战；
+              而转向高风险客户之后，全新的、充满挑战的任务，让整个团队开始像创业初期那样学习和成长。
+              这正好凑齐了心流的三个条件：清晰具体的目标、即时反馈、超出当前技能水平的挑战。
+              你把客户换成难的那一批，这三个条件自动就满足了。
+            </p>
+          </div>
+        </div>
+
+        <figure class="fig rv">
+        <div class="fig-label">FIG. 01</div>
+        <svg viewBox="0 0 660 300" role="img" aria-label="客户结构从95%常规客户变为25%">
+          <g font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">
+            <!-- 左：漏斗 -->
+            <text x="20" y="26" font-size="10" letter-spacing="1.8" fill="#A79E92" font-weight="700">客户数量</text>
+            <path d="M20,44 L230,44 L150,140 L150,196 L100,196 L100,140 Z" fill="none" stroke="#CFC6B2" stroke-width="1.4"/>
+            <text x="125" y="70" text-anchor="middle" font-size="13" fill="#3A342E" font-weight="700">100%</text>
+            <text x="125" y="120" text-anchor="middle" font-size="11" fill="#7C746A">常规货运</text>
+            <text x="150" y="222" text-anchor="middle" font-size="11" fill="#B23A2E" font-weight="700">留下 5%</text>
+            <path d="M150,206 L150,232" stroke="#B23A2E" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+            <!-- 右：两条堆叠条 -->
+            <text x="290" y="26" font-size="10" letter-spacing="1.8" fill="#A79E92" font-weight="700">客户结构 · 变化前</text>
+            <rect x="290" y="40" width="290" height="30" fill="#E8E2D4"/>
+            <rect x="580" y="40" width="16" height="30" fill="#B23A2E"/>
+            <text x="300" y="60" font-size="11" fill="#5B5348">常规客户 95% · 贡献 85% 利润</text>
+            <text x="596" y="60" font-size="10" fill="#B23A2E" font-weight="700">5%</text>
+
+            <text x="290" y="106" font-size="10" letter-spacing="1.8" fill="#A79E92" font-weight="700">客户结构 · 变化后</text>
+            <rect x="290" y="120" width="76" height="30" fill="#E8E2D4"/>
+            <rect x="366" y="120" width="230" height="30" fill="#B23A2E" opacity=".82"/>
+            <text x="300" y="140" font-size="11" fill="#5B5348">常规 25%</text>
+            <text x="376" y="140" font-size="11" fill="#FFF8F2">高价值 75%</text>
+
+            <!-- 箭头 -->
+            <path d="M596,86 L596,108" stroke="#CFC6B2" stroke-width="1.2" marker-end="url(#ar)"/>
+            <defs><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#CFC6B2"/></marker></defs>
+
+            <!-- 底部结果 -->
+            <line x1="290" y1="178" x2="596" y2="178" stroke="#E1DACA" stroke-width="1"/>
+            <text x="290" y="206" font-size="10" letter-spacing="1.6" fill="#A79E92" font-weight="700">结 果</text>
+            <text x="290" y="236" font-size="12.5" fill="#3A342E">年收入</text>
+            <text x="342" y="236" font-size="13" fill="#7C746A">2200 万</text>
+            <text x="404" y="236" font-size="13" fill="#B23A2E">→ 3600 万</text>
+            <text x="290" y="262" font-size="12.5" fill="#3A342E">员工人数</text>
+            <text x="356" y="262" font-size="13" fill="#7C746A">30 人</text>
+            <text x="404" y="262" font-size="13" fill="#B23A2E">→ 40 人</text>
+            <text x="290" y="288" font-size="12.5" fill="#3A342E">利润</text>
+            <text x="330" y="288" font-size="13" fill="#B23A2E" font-weight="700">× 4</text>
+
+            <!-- 花括号 -->
+            <path d="M266,44 L266,150" stroke="#E1DACA" stroke-width="1"/>
+            <path d="M266,44 L258,44 M266,150 L258,150" stroke="#E1DACA" stroke-width="1"/>
+            <text x="252" y="100" text-anchor="end" font-size="10" fill="#A79E92">砍</text>
+          </g>
+        </svg>
+        <figcaption><b>读图</b>砍掉 95% 的客户，听起来像自杀。但那 95% 只贡献 15% 的利润。卡森花 18–24 个月建领导团队，用 6 个月说服团队，才把这条路走通。</figcaption>
+      </figure>
+
+        <div class="eyebrow c" style="margin-top:44px">案例 · 她把自己的活，换掉了四次</div>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">琳达·麦基萨克</span>
+              <span class="case__who">房产经纪人 · 从负债 60 万到三州 5000 人</span>
+            </div>
+            <p class="case__txt">
+              1983 年，琳达结婚一年，跟丈夫吉米贷款开了一家餐厅。吉米在餐饮业干了将近十年，觉得自己肯定行。
+              结果一年后市场下滑，生意倒了，餐厅卖出去的价格比贷款还少六十万美元。一夜之间，负债累累。
+              琳达当时二十出头，毫无商业经验，甚至不知道“经济”这个词是什么意思。
+              但她记得吉米那句话——<b>“我不想上床睡觉，因为银行的人一大早就会打电话来。如果我去睡觉，感觉清晨一下就来了。”</b>
+              这是一个人被恐惧压到失眠的样子。
+            </p>
+            <p class="case__txt">
+              后来她去考了房产执照，第一年毛收入三千美元。
+              第二年她开始跑加州的房产研讨会，听了一年，做了大约三十笔交易，佣金四万美元。
+              真正的转折发生在研讨会上：她注意到大城市做得最好的经纪人，都有自己的私人助理，而她所在的城市还没有人这么干。
+            </p>
+            <p class="case__txt">
+              她成了当地第一个请助理的经纪人。助理周薪三百五十美元，她当时不确定自己付不付得起。
+              但请了之后她立刻感受到一件事：<b>自由。</b>
+              她讨厌也不擅长文书、物流、日程这些杂事，这些事占了她 80% 的时间和精力。
+              交出去之后，她终于有时间直接跟想卖房、想买房的人打交道——那才是真正产出的 20%。
+              请助理一年后，收入翻倍；业务涨了，第一个助理忙不过来，她跟助理商量重新分工，让助理先挑喜欢的，剩下的交给第二个助理，
+              第二年收入再翻一倍。她后来跟作者说：“我每雇用一位助理，第二年的收益就会翻倍。”
+            </p>
+            <p class="case__txt">
+              接着是第二次切割。她发现自己不喜欢跟买家打交道，更喜欢做挂牌，而且算清了一笔账：
+              挂牌是杠杆，因为一套房源有可能一天就卖出去；而服务买家，一次只能成一单。
+              于是她请了一个买家经纪人接手所有买家业务，佣金五五分成，一周省出几十个小时。
+              1992 年，她的佣金收入超过五十万美元，比 1986 年涨了十倍以上。
+            </p>
+            <p class="case__txt">
+              麻烦跟着来了。原公司抽成 20%，按她的收入算一年十万美元以上，还开始限制她：
+              不许在市场推广上用她自己的电话，不许在她挂牌的房子前的牌子上写她的名字。
+              为什么？因为那家公司还活在 2 倍增长的逻辑里，她的 10 倍增长思维威胁到了公司的现状。
+              书里给这种人起了个名字，叫<b>“定额破坏者”</b>——来自过去的工厂计件制：某个工人干得比标准快，同事会极度不满，
+              因为怕单价被降下来，或者怕管理层把产量期望提上去。<b>没有人喜欢定额破坏者，因为他们不仅让周围的人相形见绌，还会立下新的标准。</b>
+            </p>
+            <p class="case__txt">
+              那一年凯勒·威廉姆斯来找她，条件诱人：抽成有上限，两万一千美元封顶，还鼓励经纪人个人发展。
+              代价是：她手上五十二个挂牌房源全部归原公司，带不走。她还是走了。
+              结果五十二个房源里，有四十八个客户说，我们也跟你走。
+            </p>
+            <div class="case__res">
+              1992 到 1998 年，六年，她把凯勒·威廉姆斯在当地的一个加盟店，从默默无闻做到全市交易量第一；
+              她成为全美排名第一的经纪人，年交易两三百笔，佣金超过 <b>80 万美元</b>。
+              1998 年她被邀请做加盟店负责人，1999 年做俄亥俄、印第安纳、肯塔基三州区域负责人，
+              为新市场她有三年没拿到经济回报，还在往里贴自己的存款。
+              到 2022 年，业务横跨三州，<b>28 家活跃工作室、5000 多名经纪人</b>，2021 年公司收益超过 140 亿美元。
+            </div>
+            <p class="case__txt" style="margin-top:12px">
+              注意她每一次跃升的形状都一样：<b>把自己最擅长的事，变成要交出去的 80%。</b>
+              到 1998 年，她最擅长的“挂牌”成了她需要放手的部分，新的 20% 变成了招募顶尖经纪人和塑造文化。
+              她自己在读完这本书初稿后写了一段反馈，说她一直对经纪人说：“为什么不为了更大的追求与目标放弃不需要的部分？
+              问题是房产经纪人只想抓住眼前的东西。”——你看，她连说别人，说的都是同一句话。
+            </p>
+          </div>
+        </div>
+
+        <p class="body-copy">
+          好，两个案例讲完了，这一章最核心的转变可以拎出来了。作者有一句话可以当总结：
+          “要实现 2 倍增长，意味着你继续做现在正在做的事情，只不过做得更多。而要实现 10 倍增长，需要你跳脱出现有模式，
+          以一种完全不同的方式来工作。”这个“完全不同的方式”，浓缩成四个字就是：<b>是谁，而非如何。</b>
+        </p>
+
+        <p class="body-copy">
+          琳达不是学会了更高效地做文书，她是找了个人做文书。卡森不是学会了更好地服务常规客户，他是不服务了。
+          书里有个特别形象的句子：<b>“钢琴家从不会亲自搬钢琴。”</b>
+          一个钢琴家如果自己搬琴，他会累、会伤手、会把时间花在最不擅长的事上，而且搬得还不如搬琴师傅好。这不是勤奋，这是浪费。
+          而绝大多数老板，每天都在自己搬钢琴。
+        </p>
+
+        <div class="claim rv">
+          一句话记住：<b>目标的功能不是给你动力，是替你删掉 99% 的选项。</b>
+          你定得越小，选项越多，你就越会在原地开会。
+        </div>
+
+        <div class="turn rv">
+          但这里有个漏洞。目标拉大了，你确实看清了该砍什么——<b>然后你会发现自己不敢砍。</b>
+          卡森的团队吵了六个月，琳达要放弃五十二个房源。凭什么敢？
+          答案不是勇气，是<b>标准</b>。这就是第二步。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 第二步 标准 ============ -->
+<section class="chapter" id="ch2">
+  <div class="wrap">
+    <div class="chapter__inner">
+      <aside class="chapter__aside">
+        <div class="chapter__no">02</div>
+        <div class="chapter__tag" style="background:#C2761B">第二步 · 标准</div>
+        <div class="chapter__title">标准不是筛子<br>是身份声明</div>
+        <div class="chapter__sub">它筛掉的不是客户，<br>是“我可能成为谁”。</div>
+        <div class="kpi"><b>6 个月</b><span>查德设下十万门槛后<br>一单没成的时长</span></div>
+      </aside>
+
+      <div class="chapter__body">
+        <div class="bridge rv">
+          <span class="k">承接</span>
+          <div>
+            上一章你看见了该砍什么，但你不敢。因为你怕砍完就活不下去。
+            这一章要回答的是：<b>凭什么在一无所有的时候，敢设一个自己都够不着的门槛？</b>
+            答案不是“相信自己”，是理解标准到底在干什么——<b>它不是在筛选客户，它在声明你是谁。</b>
+          </div>
+        </div>
+
+        <p class="body-copy">
+          查德·威拉德森二十四岁，大学刚毕业，考进了美林证券的财务顾问培训计划。
+          这个计划在南加州招一百个人，最后能通过考核的只有两个。规则很硬：十八个月内把管理资产做到一千五百万美元，
+          做不到就淘汰。更麻烦的是，他的客户群体天然不信任他——学员都是年轻人，而绝大多数投资者更愿意把钱交给头发花白的顾问。
+          谁会把自己一辈子的积蓄，交给一个刚毕业的小孩？
+        </p>
+
+        <p class="body-copy">
+          查德入职没多久，就跑去跟经理和几位高级顾问说：<b>我只跟投资额超过十万美元的客户合作。</b>
+          经理说：这不可能。
+        </p>
+
+        <p class="body-copy">
+          经理的判断不是没道理。二十年前，有钱人根本不会相信查德这样的年轻人。你连门都进不去，还挑客户？
+          但查德不改。接下来六个月，他每天第一个到办公室，最后一个走，花大量时间学习，把所有重要考试和认证都过了。
+          他不停联系当地企业家，读商业、财富管理、个人成长的书。别人晚上和周末在酒吧的时候，他在加班。
+        </p>
+
+        <p class="body-copy" style="padding-left:20px;border-left:2px solid var(--red)">
+          六个月，他每天打几百个电话，<b>一单没成。</b>
+        </p>
+
+        <p class="body-copy">
+          你想想那是什么感觉。半年，零。而且是他自己给自己设的门槛造成的。
+          然后第六个月快结束的时候，电话来了：一个他半年前联系过的潜在客户，快退休了，手里有六十多万美元，
+          想转进一个退休投资账户。这个人记得查德当时在电话里的热情，所以打回来了。<b>六十万，是经理口中“不可能”的标准的六倍。</b>
+        </p>
+
+        <p class="body-copy">
+          这一单之后事情开始转。后面几个月他又接了不少客户，每一个都超过十万。
+          第一年结束，他把门槛从十万提到二十五万，低于这个数的不再接。
+          2005 年培训计划结束时，他管理的资金是三千万美元——通过门槛要求的两倍多。
+        </p>
+
+        <p class="body-copy">
+          接下来七年，他的管理资产又增加了 2.8 亿美元。他进了美林顶尖 2% 的顾问行列，成为公司里增长最快的顾问之一。
+          摩根士丹利、高盛、瑞银都来挖他，有人开出超过四百万美元的签约金。
+          但他没去。他的判断是：这些公司，包括他自己所在的公司，可能都不是服务高净值企业家的最佳选择。
+        </p>
+
+        <p class="body-copy">
+          2011 年他辞职，创立太平洋资本。这一次门槛是一百万美元起，打法也换了：不再打电话、不再办研讨会、不再扫楼，
+          而是加入成功企业家的私人网络，用自己的业绩打开知名度。
+          2012 到 2017 年，从零做到三亿多美元。到这本书写作时，他管理超过十亿美元，只服务资产八位数、九位数的企业家。
+          门槛还在涨：2021 年新客户最低两百五十万，2022 年五百万，2023 年一千万。
+        </p>
+
+        <div class="claim rv">
+          你算算这条曲线：他的客户数量在减少，但每一个客户的价值，是过去平均客户的十倍。
+          <b>标准不是一个筛子，筛掉不合格的客户。它是一个身份声明，声明我是谁，所以我只跟谁合作。</b>
+        </div>
+
+        <p class="body-copy">
+          他生活上的变化更说明问题：他在太平洋资本的大楼里没有自己的办公室，一年大约三十天到现场，跟团队沟通、讲愿景、给支持。
+          过去他一年有两百多天在办公室。剩下三百三十五天，他在陪家人、环游世界、读书、想事情、扩展人脉。
+        </p>
+
+        <h3 class="h3" style="margin-top:44px">那问题来了：你怎么敢？</h3>
+
+        <p class="body-copy">
+          这是全书最实用的一个模型，沙利文叫它 <b>4C 公式</b>。它解释的不是“怎么变强”，是“标准怎么落地”。
+        </p>
+
+        <div class="models rv" style="margin-top:32px">
+          <div class="model model--a">
+            <div class="model__idx"><span>C 01</span><span>COMMITMENT</span></div>
+            <h4>承诺</h4>
+            <p class="model__def">
+              原话是：“在你正式承诺之前，什么也不会发生。”这句话不是励志，它是有机制的。
+              作者在博士论文里研究过一个概念叫<b>“绝境点”</b>——一个人完全投入、破釜沉舟的那个瞬间。
+              在那个瞬间，你会把自我认定和工作精力，从“逃避恐惧”转向“全心全意追求最渴望的目标”。
+              他还发现一件很具体的事：<b>当人感到无路可退，尤其涉及财务投入的时候，专注力、动机和洞察力会急剧上升。</b>
+            </p>
+            <p class="model__one" style="margin-top:14px">
+              琳达请那个周薪 350 美元的助理，就是一次绝境点。她不确定付不付得起，但她先承诺了，然后才去想怎么把钱赚出来。
+            </p>
+          </div>
+          <div class="model model--b">
+            <div class="model__idx"><span>C 02</span><span>COURAGE</span></div>
+            <h4>勇气</h4>
+            <p class="model__def">
+              承诺一旦做出，你会<b>立刻</b>遇到损失。不是以后，是立刻。
+              查德承诺了十万门槛，接下来六个月零成交，那六个月他每天都在承受“我是不是错了”的折磨。
+              这就是勇气的价格：它不是一次性的壮举，是一段持续的不适。
+            </p>
+            <p class="model__one" style="margin-top:14px">
+              勇气在这里的定义很具体：<b>在情感上很不舒服的情况下，依然不修改标准。</b>
+            </p>
+          </div>
+          <div class="model model--c">
+            <div class="model__idx"><span>C 03</span><span>CAPABILITY</span></div>
+            <h4>能力</h4>
+            <p class="model__def">
+              在勇敢践行承诺、不断调整适应的过程中，你必然会经历很多损失和失败。
+              但这些恰恰是你获得反馈、不断学习的来源。你通过适应和应用新知识，发展出前所未有的能力。
+              注意这个因果方向：<b>能力是承诺和勇气的副产品，不是前提。</b>
+            </p>
+            <p class="model__one" style="margin-top:14px">
+              很多人卡在这——“等我能力够了，我就敢设这个标准”。反了。是你先设标准，能力才被逼出来。
+            </p>
+          </div>
+          <div class="model model--d">
+            <div class="model__idx"><span>C 04</span><span>CONFIDENCE</span></div>
+            <h4>信心</h4>
+            <p class="model__def">
+              当你在一件事上成为行家，新的标准会逐渐常态化，你会获得更高程度的自信。
+              这时候，你已经变成了“实现了 10 倍增长的自己”。然后，新一轮循环开始：更高的承诺、更大的勇气。
+            </p>
+            <p class="model__one" style="margin-top:14px">
+              所以 4C 不是四个步骤，是<b>一个螺旋</b>。每一圈，你的身份抬高一档。
+            </p>
+          </div>
+        </div>
+
+        <figure class="fig rv">
+        <div class="fig-label">FIG. 02</div>
+        <svg viewBox="0 0 660 290" role="img" aria-label="4C公式循环与门槛上升阶梯">
+          <g font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">
+            <!-- 4C 环 -->
+            <circle cx="150" cy="150" r="74" fill="none" stroke="#EFE9DC" stroke-width="22"/>
+            <path d="M150,76 A74,74 0 0 1 224,150" fill="none" stroke="#C2761B" stroke-width="2.4" opacity=".9"/>
+            <path d="M224,150 A74,74 0 0 1 150,224" fill="none" stroke="#B23A2E" stroke-width="2.4" opacity=".9"/>
+            <path d="M150,224 A74,74 0 0 1 76,150" fill="none" stroke="#5B47A8" stroke-width="2.4" opacity=".9"/>
+            <path d="M76,150 A74,74 0 0 1 150,76" fill="none" stroke="#0E6E66" stroke-width="2.4" opacity=".9"/>
+
+            <circle cx="150" cy="76" r="17" fill="#C2761B"/>
+            <circle cx="224" cy="150" r="17" fill="#B23A2E"/>
+            <circle cx="150" cy="224" r="17" fill="#5B47A8"/>
+            <circle cx="76" cy="150" r="17" fill="#0E6E66"/>
+            <g fill="#fff" font-size="11" font-weight="700" text-anchor="middle">
+              <text x="150" y="80">C1</text><text x="224" y="154">C2</text>
+              <text x="150" y="228">C3</text><text x="76" y="154">C4</text>
+            </g>
+            <g font-size="10" fill="#5B5348" text-anchor="middle">
+              <text x="150" y="48">承诺</text><text x="252" y="196">勇气</text>
+              <text x="150" y="256">能力</text><text x="48" y="196">信心</text>
+            </g>
+            <text x="150" y="147" text-anchor="middle" font-size="11.5" fill="#5B5348" letter-spacing="1.2" font-weight="700">顺序不可换</text>
+            <text x="150" y="167" text-anchor="middle" font-size="9.8" fill="#8A8378">先跳，再长出翅膀</text>
+
+            <!-- 阶梯 -->
+            <text x="300" y="40" font-size="10" letter-spacing="1.8" fill="#A79E92" font-weight="700">查德的门槛 · 20 年</text>
+            <path d="M300,240 L320,240 L320,214 L356,214 L356,188 L398,188 L398,162 L446,162 L446,136 L504,136 L504,110 L576,110 L576,84 L620,84"
+                  fill="none" stroke="#B23A2E" stroke-width="2"/>
+            <g font-size="9.6" fill="#7C746A" text-anchor="middle">
+              <text x="310" y="258">10 万</text>
+              <text x="338" y="232">25 万</text>
+              <text x="377" y="206">100 万</text>
+              <text x="422" y="180">250 万</text>
+              <text x="475" y="154">500 万</text>
+              <text x="598" y="128">1000 万</text>
+            </g>
+            <line x1="300" y1="270" x2="630" y2="270" stroke="#E1DACA" stroke-width="1"/>
+            <text x="300" y="286" font-size="10" fill="#B23A2E">第 1 年</text>
+            <text x="618" y="286" font-size="10" fill="#B23A2E" text-anchor="end">今天</text>
+
+            <!-- 6个月零成交标注 -->
+            <path d="M300,240 L316,240" stroke="#1A1815" stroke-width="3"/>
+            <text x="326" y="238" font-size="9.5" fill="#1A1815" font-weight="700">← 6 个月零成交</text>
+          </g>
+        </svg>
+        <figcaption><b>读图</b>4C 的顺序不能换：先承诺（宣布新标准），再拿出勇气（承受损失），能力是被逼出来的，信心是最后的结果。反过来做——先攒能力再宣布——你永远不会宣布。</figcaption>
+      </figure>
+
+        <p class="body-copy">
+          作者还补了一个心理学解释，我觉得特别关键。他说个人身份有两个基本面向：一是你为自己设定的故事或叙述，
+          二是你持有的标准或承诺。<b>“一个人的身份是由其全力追求的东西决定的。”</b>
+          标准是你为自己设定的行为规范，是你对自己的承诺。一旦某项准则被视为标准，它就成为你坚守的信念，
+          所以你的行为和决策很少会低于这些标准——否则它就不叫标准。
+        </p>
+
+        <p class="body-copy">
+          他举了个特别妙的例子：他有个朋友是《魔兽世界》的狂热玩家，每天玩十六个小时，是所在服务器的顶尖玩家之一。
+          最近这个朋友退出了游戏社区，理由是——他觉得其他玩家达不到他的标准，他想跟更高级别的玩家组队。
+          你可能对游戏毫无兴趣，但这个例子的意思是：<b>每个人都有标准。你只是没意识到，你已经在按某套标准生活了。</b>
+          所以问题不是“我有没有标准”，而是“我现在的标准，是谁给我定的”。
+        </p>
+
+        <h3 class="h3" style="margin-top:44px">为什么放弃 80% 这么疼</h3>
+
+        <p class="body-copy">
+          道理都懂，为什么做不到？作者用前景理论解释：人对损失的恐惧，远远强过对收益的渴望。
+          而这种损失厌恶在三个地方表现得特别明显：
+        </p>
+
+        <ul class="pts rv">
+          <li><em>1</em><span><b>沉没成本偏误。</b>你已经投了资源进去，所以会继续投一个不赚钱的项目——因为停下来，等于承认之前白投了。</span></li>
+          <li><em>2</em><span><b>禀赋效应。</b>你拥有的、相信的、亲手创造的东西，你会高估它的价值。所以你会觉得“我这个业务虽然不赚钱，但它是我一手做起来的”。</span></li>
+          <li><em>3</em><span><b>一致性原则。</b>为了保持前后一致，你会继续做已经开始做的事，哪怕它已经不成立了。</span></li>
+        </ul>
+
+        <p class="body-copy">
+          这三样加起来，就是那 80% 的护城河。<b>它不是别人给你修的，是你自己修的。</b>
+        </p>
+
+        <p class="body-copy">
+          作者还给了一个特别具体的例子，讲标准提升的短期代价。
+          假设你是一个职业演讲人，现在出场费两万五千美元一场，你决定提到五万。
+          接下来几个月，你可能会收到十二个邀请，但只有一个能接受新价格——新标准下的成功率是十二分之一。
+          短期看，你损失了一大笔钱。但作者说：<b>对你身份和自信来说，一场五万美元的演讲，远比十二场两万五千美元的有价值。</b>
+          为什么？因为那十二场会固化你“两万五”的身份，而那一场会建立你“五万”的身份。身份一旦建立，后面所有的报价都变了。
+        </p>
+
+        <div class="claim rv">
+          这就是标准的算法：<b>它不算你这一年赚多少，它算你要成为谁。</b>
+        </div>
+
+        <p class="body-copy">
+          这里还有个更深的机制。作者引了大卫·霍金斯博士一句话：
+          “潜意识只会让我们拥有自认为应得的东西。如果我们对自己的看法很狭隘，那么我们得到的只能是匮乏。”
+          你觉得你值两万五，你就会无意识地做出两万五的行为——你的表达、你的气场、你愿意投入的准备时间、你敢不敢拒绝，
+          所有这些都在向世界广播“我值两万五”。所以提标准这件事，本质上不是提价格，是改自我认知。
+          而自我认知的改变，主要发生在情感层面，不是理性层面。
+        </p>
+
+        <div class="eyebrow c" style="margin-top:44px">案例 · 两个百分点的质量，四倍的观看量</div>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">吉米·唐纳森（MrBeast）</span>
+              <span class="case__who">2015 年 17 岁，在北卡乡下卧室里做视频</span>
+            </div>
+            <p class="case__txt">
+              他当时的视频质量很普通。但他放了一句话：我要成为世界第一的 YouTuber。
+              七年后，2022 年，他二十三岁，各平台几亿订阅者，一支一百五十多人的团队，参与的企业年收入接近十亿美元。
+            </p>
+            <p class="case__txt">
+              2022 年 3 月他上乔·罗根的播客。罗根问：是不是很多人找你请教？他说我给你看个东西。
+              他打开推特翻出一条私信，是一个他指导过的人发来的成果：在接受建议之前，这个人每月视频观看量 460 万次、收入 2.4 万美元；
+              七八个月后，观看量涨到 4500 万次、月收入 40 万美元。
+              罗根震惊了，问：你到底给了什么建议？他的回答是这一整章最硬的干货。
+            </p>
+            <p class="case__txt" style="padding-left:16px;border-left:2px solid var(--line2)">
+              “尽管听起来有些奇怪，但打造一个获得五百万次观看量的爆款，远比让五十个视频各获得十万次观看量容易得多。
+              你一年只需上传一个精彩的视频，它的观看量肯定比一年上传一百个平庸的视频更多，并且是指数级的区别。”
+            </p>
+            <p class="case__txt">
+              然后他讲了机制：“如果你的视频点击率比别人高百分之十，观看时长也多百分之十，那么你得到的观看量不止多百分之十，而是多四倍。”
+              两个百分点的质量提升，在一个乘法结构里，会变成一个数量级的差异。
+              他接着说：“如果视频的制作时间增加了三倍，那么你收获的观看量不只是三倍，而是十倍。”
+            </p>
+            <p class="case__txt">
+              所以他建议组团队。原话特别朴素：“如果一个人做五件事，那么每一件事只能投入百分之二十的时间和精力。
+              但是，如果你聘请一位剪辑师，那么他可以将百分之百的时间和精力投入剪辑工作中。
+              你可能无法做到一天剪辑十小时，但是他可以。”
+            </p>
+            <div class="case__res">
+              三条可直接抄走的推论：<b>① 用指数方式思考，不要用线性方式；② 高度关注质量而非数量；③ 组团队处理其他业务，让自己专注核心质量。</b>
+              这三条和前面是同一件事：砍掉数量，拉起质量，把人用起来。
+            </div>
+            <p class="case__txt" style="margin-top:12px">
+              但作者特意补了一句：唐纳森到今天已经做了成千上万个视频。<b>他不是不重复，他是带着高标准重复。</b>
+              所以“一万小时定律”其实没什么确凿根据。纳瓦尔那句话更准：
+              “创造特例的不是一万小时，而是十万次的迭代。”重复本身不产生质变，带着更高标准的重复才产生质变。
+            </p>
+          </div>
+        </div>
+
+        <div class="eyebrow c" style="margin-top:44px">案例 · 一家公司卖掉了自己的心脏</div>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">达尔文·史密斯</span>
+              <span class="case__who">金佰利公司 CEO · 1971 年上任</span>
+            </div>
+            <p class="case__txt">
+              这家公司当时大部分收入来自传统涂布纸业务——做杂志用纸、笔记本用纸。这项业务做了一百多年，是公司的经济支柱。
+              史密斯和团队判断：公司要走向卓越，关键在消费品业务，他们已经通过舒洁这个品牌证明了世界级的能力；
+              而那个一百年的纸厂业务，已经从“至关重要的 20%”变成了“非核心的 80%”。
+            </p>
+            <p class="case__txt">
+              柯林斯在《从优秀到卓越》里写得很清楚：如果金佰利继续做纸厂，它会继续是一家优秀的公司，稳定、体面。
+              但要成为伟大的公司，唯一出路是转型成顶尖的纸制消费品公司，而这<b>意味着它必须停止经营纸厂业务</b>。
+              于是一位董事称之为“我见过的首席执行官做出的最有勇气的决定”发生了：他把纸厂卖了，连威斯康星州那个厂一起卖了，
+              然后把所有资金投进跟宝洁、斯科特纸业的正面竞争。华尔街的分析师嘲笑他，商业媒体说这愚蠢透顶。
+            </p>
+            <div class="case__res">
+              二十五年后，金佰利成了全世界最大的纸制消费品公司，击败了宝洁，还收购了当年的劲敌斯科特纸业。
+              股东回报率是市场平均水平的 <b>4 倍</b>，轻松超过可口可乐、通用电气、惠普、3M。
+            </div>
+            <p class="case__txt" style="margin-top:12px">
+              这个故事最值得琢磨的地方是：<b>他卖掉的不是一块烂资产，是他最赚钱、最熟悉、最引以为傲的那块。</b>
+              这就是标准的最高形态。你不再问“这个业务赚不赚钱”，你问“这个业务配不配得上我要去的地方”。
+            </p>
+          </div>
+        </div>
+
+        <p class="body-copy">
+          巴纳德还讲过一个特别妙的换算：如果你的目标是一千万美元，那与其去解决一百个价值十万美元的问题，
+          不如试着解决一个价值三千万美元的问题。三条理由：
+          <b>注意力集中在哪里，你就在哪里长本事；专注质量比看重数量容易（目标定三千万，做到三分之一也有一千万，留了巨大错误边际）；
+          找到一个人愿意付一百万美元，往往比找到十个愿意付十万美元的更容易。</b>
+        </p>
+
+        <p class="body-copy">
+          最后这条最反直觉，但你想：要找一个付一百万的客户，你需要足够高的专业度和足够强的信任；
+          要找一百个付一万的客户，你需要一百次销售、一百次沟通、一百次售后。哪个更累？
+          大卫·施瓦兹在《勇于思考的魔力》里给过一个数据：一位负责招聘的主管说，年薪一万美元职位的申请者数量，
+          是年薪五万美元职位的五十到二百五十倍。<b>二等街道上的竞争强度，至少是一等大道上的五十倍。</b>
+        </p>
+
+        <div class="action-bar rv">
+          <div class="action-bar__k">蒂姆·费里斯</div>
+          <div class="action-bar__v">
+            “世界上百分之九十九的人都认为自己不可能成就非凡，因而只想着追求平凡。如此一来，对所谓‘实际’目标的竞争反而异常激烈。
+            事实上，筹集到一百万美元比十万美元容易，在酒吧里找到一个完美的十分对象远比找到五个八分对象更简单。”
+          </div>
+        </div>
+
+        <div class="claim rv">
+          一句话记住：<b>标准越高，竞争越少。</b>因为大部分人不敢设，所以他们挤在二等街道上，
+          而一等大道空着——不是因为它难走，是因为它看起来不现实。
+        </div>
+
+        <div class="turn rv">
+          但这里还有一个更麻烦的问题。标准和目标都清楚了，你还是<b>不动</b>。
+          不是不敢，是<b>不想</b>。作者说，这不是意志力问题，是动力来源问题——
+          大多数人一辈子是出于“需要”在活，不是出于“想要”。这两者看着像，其实是两个物种。
+          这就是第三步。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 第三步 动机 ============ -->
+<section class="chapter" id="ch3">
+  <div class="wrap">
+    <div class="chapter__inner">
+      <aside class="chapter__aside">
+        <div class="chapter__no">03</div>
+        <div class="chapter__tag" style="background:#5B47A8">第三步 · 动机</div>
+        <div class="chapter__title">从“需要”<br>到“想要”</div>
+        <div class="chapter__sub">需要是别人给你的清单，<br>想要是你自己写的那张。</div>
+        <div class="kpi"><b>2–3</b><span>真正的独特才能<br>只有两到三项，不是十项</span></div>
+      </aside>
+
+      <div class="chapter__body">
+        <div class="bridge rv">
+          <span class="k">承接</span>
+          <div>
+            前两章解决了“砍什么”和“凭什么敢砍”。但你真的坐到桌前，还是会拖。
+            因为你和那 80% 之间不是判断关系，是<b>感情关系</b>——它养过你、证明过你、是你身份的一部分。
+            这一章要回答的是：<b>什么样的动力，才足以让你跟自己过去的生活分手？</b>
+          </div>
+        </div>
+
+        <p class="body-copy">
+          1978 年 8 月 15 日，沙利文离婚，同时破产。他后来复盘那段时间，说了一句特别诚实的话：
+          他意识到自己从来没有真正追求过内心想要的东西。他一直在忙着应付“需要”的东西——糟糕的婚姻、排满的日程、
+          付费很低甚至不付费的客户。
+        </p>
+
+        <p class="body-copy">
+          注意这里的区别。<b>他不是不努力，他非常努力。但他努力的方向，是被“需要”推着走的。</b>
+          这两件事在行为上看不出差别，都是早出晚归，但在结果上差了一个数量级。
+        </p>
+
+        <p class="body-copy">
+          沙利文把世界上的人分成两类：<b>需求者</b>和<b>追求者</b>。他给了四个分水岭，这四个其实是一件事的四个侧面：
+        </p>
+
+        <div class="vs rv">
+          <div class="vs__h vs__l">需　要</div>
+          <div class="vs__h vs__c">↔</div>
+          <div class="vs__h vs__r">想　要</div>
+            <div class="vs__l">外在驱动</div>
+            <div class="vs__c"></div>
+            <div class="vs__r">内在驱动</div>
+            <div class="vs__l">在意安全</div>
+            <div class="vs__c"></div>
+            <div class="vs__r">看重自由</div>
+            <div class="vs__l">匮乏心态</div>
+            <div class="vs__c"></div>
+            <div class="vs__r">丰盈心态</div>
+            <div class="vs__l">被动应付</div>
+            <div class="vs__c"></div>
+            <div class="vs__r">主动创造</div>
+        </div>
+        <p class="note" style="margin-top:14px;max-width:46em">
+          同一个人可以在同一天里，同时活在这两栏。区别不在你有没有“想要”的念头，在<b>你按下决定时，用的是哪一栏的理由</b>。
+        </p>
+
+        <p class="body-copy">
+          沙利文在《追求你想要的》里把这件事讲透了：
+          “身处一个需要的世界，你总是被迫说明和证明自己为什么需要，因为这是一个基于匮乏的世界。
+          如果你需要某种稀缺资源，那么你必须解释为什么是你应该拥有它，而非其他人。
+          于是，一个‘需求者’终其一生都在花费大量时间和精力去思考和解释。”
+        </p>
+
+        <p class="body-copy">
+          你想想这个画面有多累。<b>一个人一辈子在写申请书。</b>向父母申请，向老板申请，向伴侣申请，向自己申请。
+          而“想要”的世界是另一套规则：“如果你能跨越这道边界，踏进‘想要’的世界，你便再也无须证明任何东西。”
+          两个关键点：<b>想要与丰盛和创造有关</b>——创造力不是稀缺资源，也不需要从别人那里拿，它是在创造以往没有的新资源和新机会；
+          <b>想要无须理由</b>——你想要，就是因为你想要。
+        </p>
+
+        <p class="body-copy">
+          这两条一定会让很多人不舒服，因为我们从小被教育的就是“你要说出个理由来”。
+          作者说，当有人问你“你为什么需要那个”，你会忍不住回到旧状态开始自我证明。这时候你要告诉自己：
+          “首先，我不是需要它，我是想要它；其次，我想要它的理由很简单，就是我想要。”
+          这话听着有点任性，但它有个前提：<b>你是在创造，不是在夺取。</b>你没有从任何人手里拿走任何东西，所以你真的不需要向谁交代。
+        </p>
+
+        <div class="claim rv">
+          这一节我最想让你记住的是这句：<b>人们之所以不知道自己想要什么，是因为他们忙于追求那些自以为需要的东西。</b>
+        </div>
+
+        <p class="body-copy">
+          你想想是不是。你从小到大，有多少时间花在“我该要什么”上，又有多少时间花在“我想要什么”上？
+          前者有无数人给你答案：父母、老师、同龄人、社交媒体、行业报告。后者只有一个人能回答，而那个人你从来没问过。
+        </p>
+
+        <h3 class="h3" style="margin-top:44px">一个必须拆掉的误会：想赚钱 ≠ 想要</h3>
+
+        <p class="body-copy">
+          很多人一听“想要”就理解成“想赚钱”。作者专门拿保罗·格雷厄姆那篇《如何创造财富》来解释：
+          金钱和财富不是一回事。财富是食物、衣服、房子、车、旅行，是你真正想要的东西；金钱只是拥有财富的一种典型方式。
+        </p>
+
+        <p class="body-copy">
+          格雷厄姆举了个特别妙的例子：假如你有一台魔法机器，你说一声，它就给你造一辆车、做一顿饭、洗一次衣服，
+          那你根本不需要钱。反过来，把你扔在南极洲中部，那儿什么都买不到，你有再多钱也没用。
+          所以：<b>没钱也可以有财富，有钱也可能没财富。</b>
+        </p>
+
+        <p class="body-copy">
+          然后他讲了“馅饼谬误”：认为财富总量是固定的，你多拿一块别人就少一块。
+          但你只要认清“财富不等于金钱”，这个谬误就破了。财富是可延展、可创造的，它不是一块被划定了的饼。
+          他举的例子特别朴素：你有一辆破旧的老车，夏天没事干，你花时间把它修好了。这时候世界上就多了一辆好车。
+          你变富了，而你没有从任何人手里抢走任何东西。或者你是个程序员，你写了一个不错的网页，世界上就多了一个不错的网页。
+        </p>
+
+        <div class="action-bar rv">
+          <div class="action-bar__k">因果顺序</div>
+          <div class="action-bar__v">
+            你越追求金钱，你越难获得财富。因为金钱是抽象的、定量的、零和的；财富是具体的、定性的、可以被创造的。
+            <b>“定量的东西总是追随定性的东西。”</b>你把价值做深了，钱会跟过来；你盯着钱，钱就躲着你。
+          </div>
+        </div>
+
+        <p class="body-copy">
+          顺着这个逻辑就出来了沙利文那个著名的“四大自由”框架：<b>时间自由、财务自由、关系自由、目标自由。</b>
+          注意，这四样全是定性的，没有一样是数量。
+          你时间自由，不是说你有很多时间，是说你对自己的时间有主导权；你财务自由，不是你有多少钱，是钱不再是你做选择的障碍；
+          你关系自由，是你能接触到任何你想认识的人，而不用求人；你目标自由，是你能选择去做越来越宏大、越来越有意义的事。
+        </p>
+
+        <p class="body-copy">
+          作者说：<b>10 倍增长只是手段，自由才是目的。</b>
+          这也是为什么追求 2 倍增长的人其实困在一个“有限游戏”里。詹姆斯·卡斯在《有限与无限的游戏》里区分了两种：
+          有限游戏的目的在于取胜，无限游戏的目的在于让游戏继续下去；有限游戏的参与者遵循既定规则，无限游戏的参与者跟规则一起共舞。
+          你追 2 倍，你在玩有限游戏，你要赢、要比、要在某个终点线前站住。你追 10 倍，你在玩无限游戏，你不断重新定义游戏本身。
+        </p>
+
+        <div class="eyebrow c" style="margin-top:44px">案例 · 他说了一句“那就算了”</div>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">保罗·罗德里格斯（P-Rod）</span>
+              <span class="case__who">滑板运动员 · 2005 年，21 岁</span>
+            </div>
+            <p class="case__txt">
+              2005 年，耐克第二次进滑板市场，想在滑板亚文化里站住脚。当时二十一岁的 P-Rod 是世界顶级滑板运动员之一，
+              耐克开出了很诱人的条件。但他有一个从小的梦想：<b>拥有自己的签名鞋。</b>而耐克当时没有这个意思。
+            </p>
+            <p class="case__txt">
+              他跟经纪人确认：“职业运动鞋呢？签名款那种。”经纪人说：“对方完全没有提这件事。”
+              他说：“不行！那就算了，我对现状很满意，并不打算离开目前的赞助商。”
+              你听这个反应——<b>这不是谈判技巧，这是标准。</b>他后来说：“那时，我既年轻又固执，非常坚持自己的立场。”
+            </p>
+            <p class="case__txt">
+              耐克后来回来了。2005 年第一双签名鞋发布，到 2022 年是第十双。这十七年里，他的签名鞋一直是滑板鞋的销售冠军，
+              卖了几百万双。他自己回想起来都后怕：“我时常想起当年的场景，仍然会感到后怕。
+              如果耐克后来再找我的时候说‘你觉得不行，那就算了’，真不知道会怎么样。”
+            </p>
+            <div class="case__res">
+              这就是标准的代价和红利。它有风险，它可能让你错过一个天大的机会。
+              但它也是唯一能让你拿到<b>你真正想要的东西</b>的方式。
+            </div>
+            <p class="case__txt" style="margin-top:12px">
+              这里有一个残酷的机制，沙利文把它叫“买家”和“卖家”的区别：<b>买家拒绝，而卖家被拒绝。</b>
+              买家有清晰的目标和想要的东西，他可以一走了之，他不急；卖家是为了满足需求，急着把自己塞进某个环境里，
+              他会不断降低或调整标准，只为达成交易。你一旦站在卖家位置上，每个动作都会变形：你会降价、会加承诺、会多干活、
+              会说“这个我们也可以做”。而所有这些，都在告诉对方：我不值那个价。
+            </p>
+          </div>
+        </div>
+
+        <h3 class="h3" style="margin-top:44px">这本书真正的落点：独特才能</h3>
+
+        <p class="body-copy">
+          定义要抠准：<b>独特才能不特指你从事的某项活动，而是你参与并解决问题的方式和能力。</b>
+          这句话很重要，因为很多人把独特才能理解成一个技能——我会写代码、我会做设计、我会谈判。作者说，这么定义会限制你。
+        </p>
+
+        <p class="body-copy">
+          他自己举例：他可以说“我的独特才能是学习和理解复杂概念，并用吸引人的、简明的语言阐述”；
+          但他可以再往上提一层：“我的独特才能是建立与真理的联系，能够吸收并转化这些真理，并以一种能触动听众、促使其变革的方式传授它们。”
+          第二种定义脱离了具体场景——它可以在写书里用，可以在讲课里用，可以在跟孩子说话时用。
+        </p>
+
+        <p class="body-copy">
+          他还提醒一件事，对很多人是解药：
+          “人们常说：‘嗯，我在十个不同领域内都有独特才能。’我想说的是：这么做九十天或许没问题，
+          但是九十天之后，可能十项当中有七项其他人也能做到。<b>只有两到三项才是你真正的独特才能。</b>”
+        </p>
+
+        <figure class="fig rv">
+        <div class="fig-label">FIG. 03</div>
+        <svg viewBox="0 0 660 250" role="img" aria-label="独特才能从十项收窄到两三项">
+          <g font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">
+            <text x="20" y="24" font-size="10" letter-spacing="1.8" fill="#A79E92" font-weight="700">独特才能的收窄过程</text>
+
+            <!-- 宽端 -->
+            <path d="M20,52 L300,52 L300,206 L20,206 Z" fill="#F3EFE6" stroke="#E1DACA" stroke-width="1"/>
+            <g fill="#B9B0A2">
+              <circle cx="52" cy="78" r="4"/><circle cx="96" cy="78" r="4"/><circle cx="140" cy="78" r="4"/>
+              <circle cx="184" cy="78" r="4"/><circle cx="228" cy="78" r="4"/><circle cx="270" cy="78" r="4"/>
+              <circle cx="70" cy="112" r="4"/><circle cx="114" cy="112" r="4"/><circle cx="158" cy="112" r="4"/>
+              <circle cx="202" cy="112" r="4"/><circle cx="246" cy="112" r="4"/>
+              <circle cx="86" cy="146" r="4"/><circle cx="130" cy="146" r="4"/><circle cx="174" cy="146" r="4"/>
+              <circle cx="218" cy="146" r="4"/><circle cx="258" cy="146" r="4"/>
+              <circle cx="60" cy="180" r="4"/><circle cx="104" cy="180" r="4"/><circle cx="148" cy="180" r="4"/>
+              <circle cx="192" cy="180" r="4"/><circle cx="236" cy="180" r="4"/>
+            </g>
+            <text x="20" y="228" font-size="10.5" fill="#A79E92">「我会的东西」· 二十项，人人都会一点</text>
+
+            <!-- 收窄锥 -->
+            <path d="M300,52 L500,110 L500,148 L300,206 Z" fill="none" stroke="#5B47A8" stroke-width="1.2" stroke-dasharray="4 4" opacity=".6"/>
+
+            <!-- 窄端 -->
+            <rect x="500" y="110" width="140" height="38" fill="#5B47A8"/>
+            <g fill="#fff">
+              <circle cx="530" cy="129" r="4.5"/><circle cx="570" cy="129" r="4.5"/><circle cx="610" cy="129" r="4.5"/>
+            </g>
+            <text x="500" y="100" font-size="10.5" fill="#5B47A8" font-weight="700">非我不可的两三项</text>
+            <text x="500" y="172" font-size="9.5" fill="#8C82BC">剩下的是可以交出去的</text>
+
+            <!-- 箭头 -->
+            <path d="M300,129 L486,129" stroke="#5B47A8" stroke-width="1" opacity=".4" marker-end="url(#ar2)"/>
+            <defs><marker id="ar2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0,0 L7,3.5 L0,7 Z" fill="#8C82BC"/></marker></defs>
+            <text x="360" y="118" font-size="9.5" fill="#8C82BC">磨</text>
+          </g>
+        </svg>
+        <figcaption><b>读图</b>「独特才能」不是你的技能清单，是磨到只剩两三样之后剩下的那个东西。清单越长，越说明你还没开始磨。</figcaption>
+      </figure>
+
+        <p class="body-copy">
+          他说自己为此钻研了二十五到三十年，“每当我觉得自己抵达终点时，我常常会发现，
+          也许是因为自己总在尝试新事物，所以在我开始接受更大的挑战并创造更显著的成果之前，我总有机会进一步精炼和调整自己的独特才能。”
+          这句话的意思是：<b>独特才能不是找出来的，是磨出来的，而且永远磨不完。</b>
+        </p>
+
+        <p class="body-copy">
+          那怎么判断一件事是不是你的独特才能？作者给了五个很硬的标准，你可以拿来自测：
+        </p>
+
+        <ul class="pts rv">
+          <li><em>1</em><span>如果它没有让你感觉到自己<b>毫无保留</b>，那它就不是。</span></li>
+          <li><em>2</em><span>如果它没有<b>迅速地转变你</b>，那它就不是。</span></li>
+          <li><em>3</em><span>如果它没有让你感到一股<b>源自内在的创造力</b>，那它就不是。</span></li>
+          <li><em>4</em><span>如果它没有让你感觉自己像爱丽丝一样掉进了一个<b>深不可测的兔子洞</b>，那它就不是。</span></li>
+          <li><em>5</em><span>如果它没有让你<b>打破常规、持续创新</b>，在某个领域打破所谓的现实边界，那它就不是。</span></li>
+        </ul>
+
+        <p class="body-copy">
+          书里还引了彼得·德鲁克的一封回信，特别有意思。心流理论的提出者米哈里·希斯赞特米哈伊给德鲁克发邮件，
+          说想就“创造力”采访他。德鲁克的回复是：
+        </p>
+
+        <p class="body-copy" style="padding-left:20px;border-left:2px solid var(--line2)">
+          “人们一直说我富有创造力，但是说实话，我不知道它意味着什么……我只是一直在不懈努力……
+          如果要说提升生产力的一个秘诀，那就是准备一个足够大的废纸篓，用来丢弃所有类似于您这样的邀请或请求。
+          基于我的个人经验，生产力并不在于做一切可能帮助到别人的工作，而在于将全部时间投入老天为你安排的任务，并力求把它做到最好。”
+        </p>
+
+        <p class="body-copy">
+          一个管理学大师，被问“创造力”，他的回答是：我准备了一个大废纸篓。
+          你听懂了吗？<b>所谓创造力，很大程度上是拒绝的能力。</b>
+        </p>
+
+        <p class="body-copy">
+          那独特才能怎么长出来？作者给了五个动作：
+          <b>一，真诚面对自己和他人，明确最真实的渴望</b>（你不需要向任何人解释，因为没有人是你）；
+          <b>二，指数级拓展视野</b>（为你有可能成为的人、能做的事、能拥有的选择，设定更远大的目标）；
+          <b>三，明确理想中未来的自己</b>（具体到：你在什么环境？完成什么使命？用什么样的独特才能，对你最关心的事产生巨大影响？）；
+          <b>四，明确关键的那 20%</b>；<b>五，舍弃那 80%。</b>
+        </p>
+
+        <p class="body-copy">
+          发现了吗？这五步里，最难的还是第五步。
+        </p>
+
+        <div class="action-bar rv">
+          <div class="action-bar__k">一条硬证据</div>
+          <div class="action-bar__v">
+            研究显示，当人们主观上感觉到自己的工作是对内在召唤的回应时，他们会充满使命感，并且比只把工作当职责的人有更强的幸福感和满足感。
+            最有意思的一条是：<b>怀有使命感的人，不会完全遵循导师或顾问在职业道路上的指导，特别是那些建议他们选择更安全、更传统道路的意见。</b>
+            这不是说他们不听建议，而是他们最终更依从内心的召唤。因为<b>别人的建议，是基于别人的适应性函数</b>——他们算的是他们的账，不是你的。
+          </div>
+        </div>
+
+        <div class="claim rv">
+          一句话记住：<b>“需要”是别人给你开的清单，“想要”是你自己写的那张。</b>
+          按别人的清单活，你永远在证明；按自己的清单活，你只需要创造。
+        </div>
+
+        <div class="turn rv">
+          但这里有个陷阱，而且几乎所有人都会掉进去：你设了 10 倍目标，然后每天拿现状跟它比。
+          比一次挫败一次，比一年你就崩了。这不是心态问题，是<b>参照系</b>问题。
+          第四步要做的，是给你换一双眼睛——一双能看见“已经走了多远”的眼睛。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 第四步 参照系 ============ -->
+<section class="chapter" id="ch4">
+  <div class="wrap">
+    <div class="chapter__inner">
+      <aside class="chapter__aside">
+        <div class="chapter__no">04</div>
+        <div class="chapter__tag" style="background:#5B47A8">第四步 · 参照系</div>
+        <div class="chapter__title">用收获的眼睛<br>看过去</div>
+        <div class="chapter__sub">理想是地平线，<br>你永远走不到；<br>起点是里程碑，你天天路过。</div>
+        <div class="kpi"><b>3 项</b><span>每天睡前写下的<br>当日“胜利”</span></div>
+      </aside>
+
+      <div class="chapter__body">
+        <div class="bridge rv">
+          <span class="k">承接</span>
+          <div>
+            你已经有了目标、标准和动机，但你会遇到一个几乎必然的崩溃点：<b>你一算差距，就想放弃。</b>
+            因为 10 倍目标离现状太远，而人脑对“还没到”极其敏感。
+            这一章要换掉的不是你的目标，是<b>你用来量自己的那把尺子</b>。
+          </div>
+        </div>
+
+        <p class="body-copy">
+          先说一个特别日常的场景。每到饭点，作者的孩子会来到餐桌旁。他们有时候会因为桌上的菜不符合期望而失望叹息。
+          他们不感谢妈妈辛辛苦苦做了饭，不感谢自己有个和睦的家，不感谢有一顿丰盛的晚餐。
+          他们只是拿脑子里某个理想标准，把整个体验贬了一遍。
+        </p>
+
+        <p class="body-copy">
+          你可能觉得这就是小孩不懂事。但作者说，这就是大多数成年人的常规思维模式。他给它起了个名字：<b>差距思维</b>。
+          定义是：拿“实际情况”跟“所谓本来可能达到的理想情况”比较。你总是用你认为自己应该达到的状态来评估自己。
+        </p>
+
+        <p class="body-copy">
+          沙利文有个客户就是典型。在研讨会上，他请大家回顾过去九十天取得的进步。这位客户坚定地说：我什么成果都没有。
+          “什么也没有吗？”“没错，什么也没有。”
+          “但是你之前不是说自己有了一个新客户，团队也在忙几个重要项目吗？”
+          “是，但那些都不重要，因为我们错过了很多本来该抓住的机会。我们本来应该比现在走得更远。”
+        </p>
+
+        <p class="body-copy">
+          你看这个逻辑。<b>他不是没有成果，他是把成果放进了一个更高的参照系里，于是成果消失了。</b>
+          这种思维的杀伤力在于：它不只贬低你的现在，它连你的过去一起贬低。
+          在你眼里过去全是问题，因为它不是它应该有的样子。而一个被否定的过去，没法支撑一个更好的未来。
+          那位客户后来怎么样？作者的描述是：这种差距思维最终破坏了他看重的一切，他差点离婚，也丧失了追求事业的雄心。
+        </p>
+
+        <p class="body-copy">
+          作者自己也有过这个时刻。他写另一本书时突然意识到——他一直在用差距思维评价自己的孩子，尤其是那三个收养的孩子。
+          他在用自己认为的理想状态衡量他们，所以他根本看不到他们实际的成长。
+          他说，最难过的是：<b>他不只在贬低他们，他还在教他们自我贬低，让他们觉得成功和幸福是永远无法实现的理想。</b>
+        </p>
+
+        <p class="body-copy">
+          这就是为什么差距思维注定输。作者用了一个特别好的比喻：<b>理想就像沙漠里的地平线。</b>
+          无论你朝它走了多少步，它始终在你前方不断延伸。你拿一条会移动的线去量自己，你永远量不过。
+          而且这个游戏有两种输法：没达到目标，你拿现状跟理想比，你觉得是失败者；达到了目标，你立刻拿“目标之外”跟现状比，你还是觉得自己不够。
+          <b>赢也输，输也输。</b>
+        </p>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">马修·派瑞</span>
+              <span class="case__who">《老友记》钱德勒扮演者 · 回忆录</span>
+            </div>
+            <p class="case__txt">
+              “我曾深信名气会改变一切，我对它的渴望超过地球上的任何人。我需要它，它是唯一能治愈我的良药。我对此深信不疑……
+              然而，它的魔力并不持久。就像打地鼠游戏一样，你试图填补的空洞似乎总是会重新打开。
+              或许是因为我总是试图用物质来填补精神上的空虚。”
+            </p>
+            <div class="case__res">
+              作者说得很重：跟各种上瘾一样，陷入差距思维也是一种病态。具有这种思维模式的企业家，
+              可能一生都在追求成就，但<b>自信心反而会随着每一次胜利而降低</b>。
+              这就是为什么很多人越成功越焦虑——不是矫情，是结构问题。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="h3" style="margin-top:44px">解药不是感恩，是换尺子</h3>
+
+        <p class="body-copy">
+          作者说，解药是<b>收获思维</b>。但注意，区别不在“感不感恩”，区别在<b>你拿什么当参照系</b>。
+          差距思维是拿“理想”当尺子，收获思维是拿“过去的自己”当尺子。
+        </p>
+
+        <div class="claim rv">
+          “衡量自己走了多远的唯一方式，是从你现在的位置回望自己的起点，而非从你现在的位置遥望地平线。”
+        </div>
+
+        <p class="body-copy">
+          这一句话把整件事翻了个面。你还是有 10 倍的目标，你还是有远大的理想，<b>但你不用它们来评判自己</b>。
+          你用它们指方向，用“过去的自己”量进度。一个朝前看，一个朝后看，两个都得有。
+        </p>
+
+        <figure class="fig rv">
+        <div class="fig-label">FIG. 04</div>
+        <svg viewBox="0 0 660 240" role="img" aria-label="差距思维与收获思维的对比">
+          <g font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">
+            <text x="20" y="24" font-size="10" letter-spacing="1.8" fill="#A79E92" font-weight="700">差距思维 · 朝向地平线</text>
+            <line x1="20" y1="176" x2="304" y2="176" stroke="#CFC6B2" stroke-width="1.4"/>
+            <path d="M20,150 C92,140 182,120 300,104" fill="none" stroke="#E1DACA" stroke-width="1" stroke-dasharray="4 5"/>
+            <circle cx="42" cy="172" r="4" fill="#1A1815"/>
+            <text x="42" y="194" text-anchor="middle" font-size="9.6" fill="#7C746A">你在这</text>
+            <path d="M54,168 L288,110" stroke="#B23A2E" stroke-width="1.2" stroke-dasharray="5 4" fill="none"/>
+            <path d="M292,108 L278,110 L284,120 Z" fill="#B23A2E"/>
+            <text x="292" y="96" text-anchor="end" font-size="10" fill="#B23A2E" font-weight="700">理想中的你</text>
+            <text x="60" y="136" font-size="9.4" fill="#C08A80">这条线永远走不完</text>
+            <text x="20" y="222" font-size="11" fill="#B23A2E">→ 结果是「我还差得远」，然后不动</text>
+
+            <line x1="354" y1="24" x2="354" y2="222" stroke="#EFEADF" stroke-width="1"/>
+
+            <text x="384" y="24" font-size="10" letter-spacing="1.8" fill="#A79E92" font-weight="700">收获思维 · 回望起点</text>
+            <path d="M384,180 L420,180 L420,156 L456,156 L456,132 L492,132 L492,108 L528,108 L528,84 L596,84"
+                  fill="none" stroke="#0E6E66" stroke-width="2"/>
+            <circle cx="384" cy="180" r="4" fill="#1A1815"/>
+            <text x="384" y="200" text-anchor="middle" font-size="9.6" fill="#7C746A">起点</text>
+            <circle cx="562" cy="90" r="4.5" fill="#0E6E66"/>
+            <text x="562" y="76" text-anchor="middle" font-size="9.6" fill="#0E6E66">现在</text>
+            <path d="M562,102 C516,116 456,134 392,168" stroke="#0E6E66" stroke-width="1" stroke-dasharray="4 5" fill="none" opacity=".55"/>
+            <text x="404" y="152" font-size="9.4" fill="#0E6E66">回头看，已经爬了这么高</text>
+            <text x="384" y="222" font-size="11" fill="#0E6E66">→ 结果是「我确实在动」，于是继续动</text>
+          </g>
+        </svg>
+        <figcaption><b>读图</b>同样的目标，两把尺子。区别不在于乐观还是悲观，而在于哪一把能让你明天早上还愿意起床。</figcaption>
+      </figure>
+
+        <p class="body-copy">
+          作者还给了一组科学依据，我觉得挺有说服力：
+        </p>
+
+        <ul class="pts rv">
+          <li><em>1</em><span>幸福感和积极情绪，特别是感激之情，能带来更具创造性的思维、更好的决策、更高的表现力。收获思维的情感特征是<b>多巴胺</b>——幸福感、驱动力、兴奋感；差距思维的情感特征是<b>皮质醇</b>——压力感、挫败感，而皮质醇会损害表现力。</span></li>
+          <li><em>2</em><span><b>自信是过去成功的副产品，而不是未来走向成功的因素。</b>我们通常以为“我先自信，然后才能成功”，反了。你先看见自己已经取得的成功，自信才长出来。</span></li>
+          <li><em>3</em><span>充满希望和动力的人，会不断对没实现的目标进行反思，以迭代或调整路径。他们把每一次经历都当学习机会，这叫<b>路径思维</b>。</span></li>
+        </ul>
+
+        <p class="body-copy">
+          那具体怎么做？作者给了一个特别简单、今晚就能做的动作：<b>每天结束时，写下当天取得的三项“胜利”</b>。
+          可以是学到的东西，哪怕来自进展不顺利的事；可以是朝目标取得的实质进展，哪怕很小；可以是日常经历，比如跟孩子一起度过的半小时。
+        </p>
+
+        <p class="body-copy">
+          然后他给了一串回顾问题，你可以拿来自问，从远到近：
+          过去三年，你获得了怎样的个人成长？过去一年你学到了哪些重要的东西？过去一年你完成了哪十件重要的事？
+          过去三个月你有哪些难忘的经历？与三个月前相比，你的目标和愿景更清晰了吗？与一个月前相比，你的生活发生了哪些变化和改善？
+          过去七天你取得了哪些进步？过去二十四小时你取得了哪些进步？
+        </p>
+
+        <p class="body-copy">
+          注意这个序列，它是从三年问到二十四小时。它的作用是：<b>让你不可能找不到收获。</b>
+        </p>
+
+        <div class="action-bar rv">
+          <div class="action-bar__k">作者的判断</div>
+          <div class="action-bar__v">
+            “每一次舍弃，都是一次收获。”他有个朋友戒了酒，理由不是健康，是——喝酒是他未来 10 倍增长里不再适用的东西。
+            他没有把这件事当成损失，他当成一项重大收获。因为 10 倍增长的过程，本质上是一次又一次的告别：
+            旧客户、旧团队、旧收入结构、旧身份，甚至旧的朋友圈。<b>如果你把每次告别都算成损失，你会死在路上；如果你把每次告别都算成腾出空间，你就能走下去。</b>
+          </div>
+        </div>
+
+        <h3 class="h3" style="margin-top:44px">一个练习：你其实已经跃升过很多次</h3>
+
+        <p class="body-copy">
+          作者说，你其实已经实现过很多次 10 倍增长了，只是你没意识到。从爬行到直立行走，是一次 10 倍；学会说话，一次；
+          学会阅读，一次；学会交朋友，一次；学会开车，一次；成为父母，一次；创业，一次。每一次你都完成了自我转变，都扩展了自己的自由度。
+        </p>
+
+        <p class="body-copy">
+          他建议做四步复盘：<b>① 列出你已经实现了的五次 10 倍增长；② 给每一次命名，标上时间线；
+          ③ 明确每一次里那 20% 的核心因素是什么、你舍弃的 80% 是什么；④ 回看那 20%，它们是怎么帮你发展独特才能的。</b>
+        </p>
+
+        <p class="body-copy">
+          他自己示范了一遍，这个示范很有价值，因为你能看到一个人的跃升是怎么叠起来的：
+          投身教会服务（2006–2008），20% 是摆脱过去的创伤、按自己设定的标准生活，要舍弃的是对父母的怨恨、高中时期的一批朋友、以及所有让他分心或上瘾的东西；
+          在杨百翰大学求学（2010–2011），高中成绩勉强毕业、没有大学学分，考杨百翰的难度不亚于申请常春藤，20% 是对成绩负全责、掌控学习过程；
+          结婚与开始读博（2011–2014），第一次申请研究生院收到十五封拒信，他把这个痛苦转成收获，遇到一位年轻教授教他怎么自信地研究和写作，两人一起发了十五篇论文；
+          扩展家庭与成为高薪职业作家（2014–2019），20% 是克服对公开表达和写作的恐惧，十八个月阅读量数千万、订阅超过十万，2017 年 2 月跟阿歇特签了二十二万美元的合同；
+          2019 年至今，20% 是当好丈夫和好父亲，舍弃的是取悦他人、不懂得拒绝、总想证明自己是对的。
+        </p>
+
+        <div class="claim rv">
+          你把这个序列看完会发现：<b>每一次的 20%，都建立在上一次的 20% 之上；而每一次的 20%，到最后都会变成下一次的 80%。</b>
+          这就是跃升的机制——你现在的核心能力，就是你下一轮要交出去的东西。
+        </div>
+
+        <h3 class="h3" style="margin-top:44px">适应性函数：两度的偏差，撞上了一座火山</h3>
+
+        <p class="body-copy">
+          复盘完过去，就要设计未来。作者给了两个工具，第一个叫<b>适应性函数</b>。
+          这个词来自计算机科学和进化生物学，意思是：你用来衡量“什么叫好”的那套标准。
+          听起来抽象，但他举了个例子，一下就清楚了。
+        </p>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">新西兰航空 901 号班机</span>
+              <span class="case__who">1979 年 · 南极观光航线 · 机上 257 人</span>
+            </div>
+            <p class="case__txt">
+              一架大型客机从新西兰起飞，去南极洲观光，计划原路返回。飞行员经验很丰富，
+              但他们从来没飞过这条航线，也没注意到——有人微调了航线坐标，<b>偏差只有两度</b>。
+              两度，导致飞机向东偏了二十八英里。
+            </p>
+            <p class="case__txt">
+              接近南极洲时，为了让乘客看景，飞行员降低了高度。而那个坐标错误，正把他们引向埃里伯斯山——
+              一座从冰封大地陡然升起的活火山，高度超过三千六百米。火山上的积雪跟天空的云混在一起，
+              从驾驶舱看出去，前方像一片平坦的大地。等飞行仪器发出“地面迅速升高”的警报时，已经太晚了。
+              飞机撞上火山一侧，机上人员全部遇难。
+            </p>
+            <div class="case__res">
+              <b>不过几度的偏差，一场可怕的悲剧。</b>作者说，适应性函数就是这样：它不只指引你前进的方向，
+              它决定你最终会成为什么样的人。
+            </div>
+          </div>
+        </div>
+
+        <figure class="fig rv">
+        <div class="fig-label">FIG. 05</div>
+        <svg viewBox="0 0 660 270" role="img" aria-label="航线偏两度撞上火山">
+          <g font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">
+            <line x1="30" y1="218" x2="644" y2="218" stroke="#E1DACA" stroke-width="1"/>
+            <text x="30" y="240" font-size="9.6" fill="#B9B0A2" letter-spacing="1">新西兰 · 起飞</text>
+            <text x="644" y="240" text-anchor="end" font-size="9.6" fill="#B9B0A2" letter-spacing="1">南极洲</text>
+
+            <path d="M50,168 L640,138" stroke="#CFC6B2" stroke-width="1.4" stroke-dasharray="6 5" fill="none"/>
+            <text x="322" y="158" text-anchor="middle" font-size="9.6" fill="#A79E92">计划航线</text>
+
+            <path d="M50,168 L586,110" stroke="#B23A2E" stroke-width="2" fill="none"/>
+            <path d="M586,110 L572,112 L578,122 Z" fill="#B23A2E"/>
+
+            <path d="M96,166 A46,46 0 0 0 96,162" fill="none" stroke="#B23A2E" stroke-width="1"/>
+            <text x="104" y="180" font-size="10" fill="#B23A2E" font-weight="700">2°</text>
+
+            <path d="M458,218 L508,160 L534,176 L578,104 L602,136 L644,218 Z" fill="#241F1A"/>
+            <path d="M578,104 L590,126 L572,120 L564,136 L556,122 Z" fill="#EFE9DC" opacity=".92"/>
+            <text x="578" y="88" text-anchor="middle" font-size="9.6" fill="#5B5348">埃里伯斯山 3650m</text>
+            <text x="472" y="248" font-size="9" fill="#A79E92">积雪与云层交融，像平地</text>
+
+            <circle cx="580" cy="114" r="9" fill="#B23A2E" opacity=".18"/>
+            <circle cx="580" cy="114" r="3" fill="#B23A2E"/>
+
+            <path d="M640,138 L640,118" stroke="#A79E92" stroke-width=".8" stroke-dasharray="2 3"/>
+          </g>
+        </svg>
+        <figcaption><b>读图</b>飞机上两名经验丰富的飞行员，257 名乘客。警报响起时只剩几秒。没有人做错一个动作——错误在起飞前就发生了，只是它花了 25 年才显形。你的标准偏一点，也是如此。</figcaption>
+      </figure>
+
+        <p class="body-copy">
+          你的适应性函数是独一无二的，因为你心中所想和你定义成功的标准是独一无二的。
+          而这里有个残酷的推论：<b>用他人的成就或标准来评价自己，就是在走一条平庸之路。</b>
+          为什么？因为你们参与的根本不是同一个游戏。你的标准跟他的不同，你的目标跟他的不同，你的独特才能跟他的不同。
+          你不可能在别人设定的比赛里取胜，就像他也不能在你的比赛里取胜。
+        </p>
+
+        <p class="body-copy">
+          作者自己承认他也会犯这个错：他时常拿自己跟其他作家比。直到有一次跟朋友霍华德·盖特森聊天才想起来：
+          书籍销量不是他的适应性函数，那只是他优化的一个部分。如果销量是他的适应性函数，他会去写完全不同类型的书。
+        </p>
+
+        <p class="body-copy">
+          这里要补一个作者讲得特别好的概念，来自乔希·维茨金的《学习之道》：<b>划小圈</b>。
+          维茨金是国际象棋神童，后来成了太极推手世界冠军。他发现一件事：国际象棋大师思考时考虑的因素，
+          往往比实力稍逊的资深选手<b>更少</b>，而不是更多。为什么？因为大师把信息整合成了组块。
+        </p>
+
+        <p class="body-copy">
+          维茨金自己描述：假设我跟一个武艺不高的人切磋，我打出一个含六个技术步骤的动作。在对手看来，这几个步骤又快又难捉摸。
+          但对我来说，它们只是我内化的庞大信息网络中的冰山一角。我“看到”的远超过对手。
+          因为我的专注范围更小，所以在同一时间单位内我能处理数百个画面，而对手可能只能处理几个。<b>我在他看不到的认知维度上操作。</b>
+          你的圈画得越小，你在圈内看到的细节越丰富，你的处理能力越强。
+        </p>
+
+        <p class="body-copy">
+          而这个道理反过来也成立，而且很可怕：<b>你在哪个领域划小圈，你就会在那个领域长出精细的能力。</b>
+          很多人把圈划在了名人八卦、短视频、游戏攻略上。他们在那上面确实是专家。问题只是——那不是他们想要的人生。
+          作者有一句话我要原样念：<b>“你所专注的，终将成为你。”</b>
+        </p>
+
+        <h3 class="h3" style="margin-top:44px">梦想支票：一张一千万美元的空头支票</h3>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">金·凯瑞</span>
+              <span class="case__who">喜剧演员 · 1990 年</span>
+            </div>
+            <p class="case__txt">
+              他出身贫寒，最惨的时候跟家人住在亲戚家草坪上的一辆大众面包车里。二十世纪八十年代末，他几乎每晚开车上好莱坞山，
+              停下车，俯瞰整个洛杉矶，幻想导演们认可他的表演。1990 年的某个晚上，他给自己开了一张一千万美元的空头支票，
+              备注栏写“演出费用”，兑现日期定在 1995 年感恩节。他把这张支票放进钱包，天天带着。
+              他给自己设了一个五年目标：成长为一个独特才能价值一千万美元的演员。
+            </p>
+            <div class="case__res">
+              1995 年感恩节前夜，他凭《阿呆与阿瓜》拿到了一千万美元片酬。
+            </div>
+            <p class="case__txt" style="margin-top:12px">
+              这个故事最妙的地方不是“心想事成”，是那张支票逼他回答了一个问题：<b>我要成为什么样的演员，才值一千万？</b>
+              这个问题改写了他的表演方式、选片标准、合作对象。
+            </p>
+          </div>
+        </div>
+
+        <p class="body-copy">
+          沙利文把这个工具提炼成两步。<b>第一步，写下一个数字</b>：这个数字应该是你迄今为止，在某个施展你独特才能的项目中
+          拿到的最高报酬的十倍。一个巨大的、现在看来有点荒谬的数字。作者自己写的是：一千五百万美元的书稿合同。
+        </p>
+
+        <p class="body-copy">
+          <b>第二步，问自己两个问题</b>：我需要提供哪些具体价值，才能让那些愿意付这个数的人觉得这笔交易极具价值且完全合理？
+          我的独特才能需要达到哪些标准，才能让那些人毫不犹豫地视其为值得的投资？
+          这两问的厉害之处在于：它不问你“怎么赚到一千五百万”，它问你“我必须变成谁，才配得上这个数”。
+        </p>
+
+        <p class="body-copy">
+          作者写完一千五百万之后自己推演了一遍：首先，为了让这个价格合理，他提供的价值应该达到这个金额的五到十倍，
+          也就是要创造七千五百万到一点五亿美元的收益；其次，如果只跟一家出版社合作，那这本书的销量需要在五百万到一千万本之间；
+          最后，如果他是跟一位顶尖商业领袖合作写书，那可能只需要卖几千本——因为这本书会吸引那些愿意为这位领袖的专业服务
+          支付数十万甚至数百万美元的客户，几十个、几百个客户就足以让一千五百万的投资回本。
+          三条路，三种完全不同的做法，而这三条路都指向同一个问题：<b>你希望成为谁的英雄？</b>
+        </p>
+
+        <p class="body-copy">
+          作者还补了一句特别实在的话：如果你的梦想支票引不起共鸣，那就想一些更具体的巅峰体验。
+          比如一次全年的家庭旅行，或者在特定时间内完成一场超级马拉松，或者一项对你来说比赚钱更有意义的成就。
+          关键判断标准是：<b>这是不是一次能够发展你的独特才能、并改变你生活的 10 倍冒险？</b>
+        </p>
+
+        <div class="claim rv">
+          一句话记住：<b>目标朝前看，进度朝后看。</b>用理想指方向，用起点量距离。
+          一把尺子量两件事，你会量到崩溃。
+        </div>
+
+        <div class="turn rv">
+          好，现在你有了方向、标准、动机和参照系。但你会立刻撞上一个现实问题：<b>我没时间。</b>
+          不是“时间不够用”，是“根本没有整块的时间”。你的日历被切成十五分钟的碎片。
+          而这本书对时间的看法可能是全书最颠覆的部分——它说，时间不是恒定的。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 第五步 时间 ============ -->
+<section class="chapter" id="ch5">
+  <div class="wrap">
+    <div class="chapter__inner">
+      <aside class="chapter__aside">
+        <div class="chapter__no">05</div>
+        <div class="chapter__tag" style="background:#0E6E66">第五步 · 时间</div>
+        <div class="chapter__title">时间不是恒定的</div>
+        <div class="chapter__sub">同样二十四小时，<br>有人过成十天，有人过成半小时。</div>
+        <div class="kpi"><b>180 天</b><span>公司只有 3 个人时<br>就每年留出的自由日</span></div>
+      </aside>
+
+      <div class="chapter__body">
+        <div class="bridge rv">
+          <span class="k">承接</span>
+          <div>
+            前四步全是“想清楚”。但想清楚之后你会发现一个物理约束：<b>你没有整块时间。</b>
+            如果时间是恒定的，10 倍增长在算术上就不成立——你一天只有二十四小时。
+            所以这一章必须先拆掉“时间恒定”这个前提，否则后面全是空话。
+          </div>
+        </div>
+
+        <p class="body-copy">
+          我们先纠正一个常识错误。牛顿式的时间观是这样的：时间是抽象的、固定的、线性的。过去在身后，现在在此刻，
+          未来在面前。而且时间是绝对的——对你来说的二十四小时，跟对我来说的二十四小时没有差别。
+          这套观念支撑了我们整个现代工作体系：朝九晚五、打卡、工时、加班费。它是工厂时代留下的东西。
+        </p>
+
+        <p class="body-copy">
+          但爱因斯坦告诉我们，时间不是这样的。时间是主观的、定性的、非线性的、灵活的。
+          作者引了彼得·戴曼迪斯一句话：“你走得越快，时间流逝得就越慢，生命体验就越长。”
+          他举了个特别直观的例子：十九世纪，美国早期拓荒者拉着手推车从东部到西部，要八到十二个月；
+          今天坐飞机，四到六小时。同样的距离，时间膨胀了成千上万倍。
+        </p>
+
+        <p class="body-copy">
+          古希腊人有两个词来表示时间。一个叫<b>克罗诺斯</b>，是按顺序排列的时间，是可以被钟表和日历计量的时间；
+          另一个叫<b>凯洛斯</b>，是关键时刻、恰当时机，是发生重大事件的那个不确定的时间点。
+          克罗诺斯是量化的，凯洛斯是定性的。
+        </p>
+
+        <figure class="fig rv">
+          <span class="fig-label">FIG. 08</span>
+          <svg viewBox="0 0 1000 260" role="img" aria-label="克罗诺斯与凯洛斯两种时间">
+            <g font-family="-apple-system,PingFang SC,sans-serif">
+              <text x="30" y="34" fill="#A79E92" font-size="11" letter-spacing=".18em" font-weight="700">克罗诺斯 · 被计量的时间</text>
+              <line x1="30" y1="78" x2="970" y2="78" stroke="#DCD4C3" stroke-width="1.2"/>
+              <g stroke="#DCD4C3" stroke-width="1">
+                <line x1="70" y1="70" x2="70" y2="86"/><line x1="140" y1="70" x2="140" y2="86"/>
+                <line x1="210" y1="70" x2="210" y2="86"/><line x1="280" y1="70" x2="280" y2="86"/>
+                <line x1="350" y1="70" x2="350" y2="86"/><line x1="420" y1="70" x2="420" y2="86"/>
+                <line x1="490" y1="70" x2="490" y2="86"/><line x1="560" y1="70" x2="560" y2="86"/>
+                <line x1="630" y1="70" x2="630" y2="86"/><line x1="700" y1="70" x2="700" y2="86"/>
+                <line x1="770" y1="70" x2="770" y2="86"/><line x1="840" y1="70" x2="840" y2="86"/>
+                <line x1="910" y1="70" x2="910" y2="86"/>
+              </g>
+              <text x="30" y="112" fill="#7C746A" font-size="11">周一</text>
+              <text x="330" y="112" fill="#7C746A" font-size="11" text-anchor="middle">周三</text>
+              <text x="630" y="112" fill="#7C746A" font-size="11" text-anchor="middle">周五</text>
+              <text x="940" y="112" fill="#7C746A" font-size="11" text-anchor="end">周日</text>
+              <text x="30" y="136" fill="#B9B0A2" font-size="10.5">格子一样大，所以你以为每一格价值相同</text>
+
+              <text x="30" y="182" fill="#0E6E66" font-size="11" letter-spacing=".18em" font-weight="700">凯洛斯 · 被记住的时间</text>
+              <line x1="30" y1="222" x2="970" y2="222" stroke="#C8E2DD" stroke-width="1.2" stroke-dasharray="4 5"/>
+              <circle cx="150" cy="222" r="4" fill="#0E6E66" opacity=".35"/>
+              <circle cx="330" cy="222" r="11" fill="#0E6E66" opacity=".85"/>
+              <circle cx="470" cy="222" r="3" fill="#0E6E66" opacity=".3"/>
+              <circle cx="610" cy="222" r="8" fill="#0E6E66" opacity=".7"/>
+              <circle cx="700" cy="222" r="2.4" fill="#0E6E66" opacity=".25"/>
+              <circle cx="860" cy="222" r="15" fill="#0E6E66" opacity=".95"/>
+              <text x="330" y="196" text-anchor="middle" fill="#0B5E56" font-size="10.5">一个决定</text>
+              <text x="610" y="196" text-anchor="middle" fill="#0B5E56" font-size="10.5">一次突破</text>
+              <text x="860" y="190" text-anchor="middle" fill="#0B5E56" font-size="10.5" font-weight="700">一次豁出去</text>
+              <text x="30" y="250" fill="#7C746A" font-size="10.5">大小不一，所以一年里真正改变你的，可能只有五六个点</text>
+            </g>
+          </svg>
+          <figcaption>
+            <b>为什么这张图重要</b>
+            你回想自己的人生，那些真正改变了你的时刻——一次深呼吸、一场大笑、一个日落、一个你豁出去的瞬间——
+            它们在你的记忆里，是不是比整整一年都长？那就是凯洛斯。
+            反过来，一直待在克罗诺斯时间里（看表、赶场、切换任务、处理琐事），你会觉得时间飞快，但你什么都没变。
+          </figcaption>
+        </figure>
+
+        <div class="claim rv">
+          “在凯洛斯时刻进步，在<b>克罗诺斯</b>时间忙碌。”<br>
+          <span style="font-size:16px;font-weight:400;border:0">你能处在关键时刻的频率越高，能维持心流的时间也越长。所以“一天产出十天价值”的答案不是提高效率，
+          是改变你处在哪种时间里。</span>
+        </div>
+
+        <h3 class="h3" style="margin-top:44px">三种日子，不是工作日和休息日</h3>
+
+        <p class="body-copy">
+          沙利文二十多岁的时候是个演员，在娱乐圈打拼。他发现圈里人的日子跟上班族完全不一样：
+          他们有演出或比赛的日子，会把百分之百的精力投进去，无论是戏剧、电影还是球赛。演出本身不长，
+          一场球赛、一场音乐会也就三四个小时，但技艺越高，报酬就越呈指数级增长——<b>报酬算的是他们提供的独特价值，不是投入的时间和努力</b>。
+        </p>
+
+        <p class="body-copy">
+          他还发现，为了持续产出越来越有价值的演出，圈里人的日子基本分三类：<b>表演日、练习日、恢复日。</b>
+          在练习日，他们不断练，提高技艺，为的是聚光灯打过来的时候能呈现更好的表演。
+          这里作者插了个特别好笑的细节：NBA 球星艾弗森有一次被记者质疑连续缺席团队训练，他当场呛声：“我们是在谈论练习吗？”
+          作者的回应是：是的，艾弗森，我们就是在谈论练习。因为只有充分利用练习日的人，才会在表演日体验到技艺的极大飞跃；
+          而那些没有在练习日下功夫的人，必然遭遇技艺下滑。
+        </p>
+
+        <p class="body-copy">
+          沙利文把这套东西重新框定，变成了企业家的时间系统：<b>自由日（对应恢复日）、专注日（对应表演日）、缓冲日（对应练习日）。</b>
+          这个重命名很有讲究，它不是“工作日”和“休息日”，它是三种不同性质的时间，你在三种时间里做的事，逻辑完全不一样。
+        </p>
+
+        <div class="dayrows rv">
+          <div class="dayrow">
+            <div class="dayrow__k">自由日<span>DAY 01 · FREEDOM</span></div>
+            <div>
+              <p>你不工作，彻底放空，做那些让你重新长出热情的事。这里有个反直觉的点：<b>恢复不等于躺着。</b>
+              书里讲勒布朗·詹姆斯每年在身体健康上投入数百万美元，以每天至少睡八到十小时出名，
+              但他的恢复绝不只躺沙发——按摩、压缩、热水浴、桑拿、冷水浸泡，一整套。
+              他的训练师说：“恢复永无止境，或者说，恢复没有终点。”</p>
+              <p class="dayrow__e">对应能力：<b>探索</b>。读书、研究专业之外的东西、找超出目前业务的新机会。</p>
+            </div>
+          </div>
+          <div class="dayrow">
+            <div class="dayrow__k">专注日<span>DAY 02 · FOCUS</span></div>
+            <div>
+              <p>你把最重要的 20% 放在这一天，全力出成果。这一天不做杂事、不开会、不切任务。
+              作者用保罗·格雷厄姆的区分来支撑这件事：<b>管理者日程</b>把一天切成小时，方便开会；
+              <b>创造者日程</b>以至少半天为单位使用时间，因为“你不可能在一小时内进行很好的写作或编程，
+              甚至一小时都不够你进入状态”。</p>
+              <p class="dayrow__e">对应能力：<b>利用</b>。在专注性心流里，全力以赴执行你承诺的事。</p>
+            </div>
+          </div>
+          <div class="dayrow">
+            <div class="dayrow__k">缓冲日<span>DAY 03 · BUFFER</span></div>
+            <div>
+              <p>你见人、规划、整理、跟团队同步、为专注日做准备。这是“练习日”。
+              它的价值不在当天产出，在于它决定了专注日的质量。作者的做法是：把所有会议集中在周五，
+              周一到周四不排会，那四天用来写作、学习、跟重要的人交流、思考。</p>
+              <p class="dayrow__e">再往上一级：不只是按天分，还要<b>按周、按月分</b>——专注周和恢复周，专注月和恢复月。</p>
+            </div>
+          </div>
+        </div>
+
+                <p class="body-copy">
+          现在讲一个数字，你可能会觉得不可能。每年新年开始，沙利文的妻子芭布丝会在他给的日历上，
+          先把这一年的所有自由日选出来——<b>一共一百八十天</b>。这一点不容商量。一百八十天，接近半年。
+        </p>
+
+        <p class="body-copy">
+          而且这不是他公司做大以后才开始的。作者特意强调：即使公司当时只有三名员工，他们每年也会这样安排，
+          在这些日子里，工作团队不会以任何方式联系他们。
+          我知道你在想什么：这不现实，我的客户会跑，我的团队会乱。作者的回答很直接：
+          <b>“在你放手之前，你永远不知道你的团队有多出色。”</b>
+          如果你一直事无巨细地管理团队，他们就无法发掘出自己的全部潜力。
+          所以“自我管理的公司”不是管理技巧，是被逼出来的——你不空出时间，团队永远长不出来。
+        </p>
+
+        <figure class="fig rv">
+          <span class="fig-label">FIG. 09</span>
+          <div class="eyebrow" style="margin-bottom:14px">一个月的日历 · 先保护，再填充</div>
+          <div class="cal" id="cal"></div>
+          <div class="legend">
+            <span><i style="background:#FBEBD2"></i>自由日 · 恢复与探索</span>
+            <span><i style="background:#E9E4F7"></i>专注日 · 只做 20%</span>
+            <span><i style="background:#E1F0ED"></i>缓冲日 · 准备与同步</span>
+            <span><i style="background:#F5F1E7"></i>留白</span>
+          </div>
+          <figcaption>
+            <b>顺序反了会怎样</b>
+            大多数人是先排满会议和任务，剩下多少算休息。作者的做法正好相反：<b>先把恢复日钉死，再往里填工作。</b>
+            因为前者你永远填不满，后者你会自动压缩工作以适配。
+          </figcaption>
+        </figure>
+
+        <h3 class="h3" style="margin-top:44px">为什么空下来反而更强</h3>
+
+        <p class="body-copy">
+          作者引了职业心理学一个分支，叫<b>“工作心理脱离”</b>：在非工作时间，你能完全避免与工作相关的活动，
+          也能停止那些强迫性的思考。研究发现，能做到心理脱离的人：工作疲劳和拖延减少；身体健康提升；
+          工作投入度高，尤其在高压阶段；即使工作压力大，婚姻满意度依然很高；整体生活质量和心理健康程度都更高。
+        </p>
+
+        <div class="action-bar rv">
+          <div class="action-bar__k">机制</div>
+          <div class="action-bar__v">
+            “你能够百分百启动并进入心流状态工作的能力，与你完全彻底放松和释放压力的能力是成正比的。
+            <b>专注是一种收缩，恢复则是一种扩张。</b>”你只能收缩到你已经扩张过的程度。
+          </div>
+        </div>
+
+        <p class="body-copy">
+          还有一个机制特别重要。作者说，很多创意不是在办公桌前产生的。有一项研究显示，
+          只有 16% 的参与者说自己在工作时产生了创新想法，大多数创意是在家里、在路上、在休闲活动中浮现的。
+          三星半导体的副总裁斯科特·伯恩鲍姆说过：“最具创造力的想法并不会在你坐在电脑前时涌现。”
+        </p>
+
+        <p class="body-copy">
+          为什么？因为当你忙着处理具体任务时，思维全部集中在手头的问题上，这是<b>直接思考</b>；
+          只有当你不在工作、完全恢复之后，思维才会自由散漫，这是<b>间接思考</b>。
+          而间接思考的作用，是在不同背景、不同时间之间任意游走，把遥远的事物连起来。那个“连起来”的瞬间，就是顿悟。
+          大卫·林奇在《钓大鱼》里有个比喻：创意和机遇就像水里的鱼。如果你只在水面上徘徊，你只能看到小鱼；
+          只有潜到水底，你才有可能捕到大鱼。<b>忙碌意味着只在水面上游荡。</b>
+        </p>
+
+        <div class="eyebrow c" style="margin-top:44px">案例 · 同一个赛季，两种时间</div>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">约基奇 与 安东尼·戴维斯</span>
+              <span class="case__who">NBA 中锋 · 2019–2020 赛季之后两年</span>
+            </div>
+            <p class="case__txt">
+              2019–2020 赛季，丹佛掘金的约基奇和洛杉矶湖人的戴维斯，都是 NBA 排名前十的球员。
+              那个赛季后半段两队相遇，戴维斯的表现完全碾压约基奇，湖人全面领先，最后拿了总冠军。
+              戴维斯看起来达到了个人技艺的新高峰。
+            </p>
+            <p class="case__txt">
+              两年后，两个人的轨迹完全是反的。约基奇大幅提升了自己原来不具备的能力，比如投篮和防守。
+              他此前已经是世界级球员，但他通过巨大的努力实现了全新的飞跃——他向世人证明：无论你多出色，
+              如果你以 10 倍增长为目标，你依然可以再上好几个层次。
+            </p>
+            <p class="case__txt">
+              戴维斯呢？他显然停留在了原来的 80% 里，以 2 倍增长的模式往前走。拿了冠军之后，他好像失去了追求 10 倍增长的动力。
+              他不再体验凯洛斯时刻：日常加强练习、比赛时奋力出击、休息时好好恢复。他被伤病拖累，丧失了前进的动力。
+            </p>
+            <div class="case__res">
+              作者的评价很精准：<b>对戴维斯来说，克罗诺斯式的时间流逝在加快，而凯洛斯式的投入与进步在放缓。</b>
+              同样的两年，同样的联盟，同样都是顶级天赋。一个人的时间在膨胀，一个人的时间在蒸发。
+            </div>
+          </div>
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">贾伦·赫茨</span>
+              <span class="case__who">费城老鹰队四分卫 · 反过来的例子</span>
+            </div>
+            <p class="case__txt">
+              超级碗冠军四分卫特伦特·迪尔弗评价他时说：“赫茨十七岁时就非常成熟。可以说，他有一个老灵魂。
+              他特别努力，常常独自训练，不厌其烦地重复那些无聊、单调的训练。而大家并不会看到他的这些付出。
+              试想一下：你不会在社交媒体上发布这些内容，你也不会拍拍自己的后背说‘你看你多努力’。
+              你就是埋头苦干，打磨每个细节，钻研技术，观摩别人的比赛视频。
+              <b>你本可以做很多其他的事情，因为你已经有名、有钱了。可是，你选择做困难的事情。</b>”
+            </p>
+            <div class="case__res">
+              这句话要细品。一个人在自己已经成功之后，还愿意去做那些无聊、单调、没人看见的事——
+              这不是自律，这是<b>他还看得见下一个自己</b>。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="h3" style="margin-top:44px">落到操作：每天三件事，然后收工</h3>
+
+        <p class="body-copy">
+          作者给的第一条规则特别简单：<b>每天为自己设定不超过三个让自己全心投入的重要目标。</b>
+          他引了艾森豪威尔那句话：“我有两类问题：紧急的和重要的。紧急的问题不重要，而重要的问题从不紧急。”
+          然后他说了一句很扎人的话：<b>如果你的工作清单上有十项不同的任务，就说明你仍忙于处理浅层次的事务性工作，没有追求 10 倍增长。</b>
+          十条。你自己数数，你今天的清单上有几条。
+        </p>
+
+        <p class="body-copy">
+          他的建议是：每天只追求不超过三项重要成果，完成后就收工。庆祝一下，然后恢复。
+          而且这三项必须满足心流的三个条件：
+          <b>① 清晰、具体</b>——你得知道今天到底要交付什么，不是“推进项目”这种模糊动词；
+          <b>② 有即时反馈</b>——借用塞斯·高汀的话，“那是你的工作与外部世界的碰撞”，没有碰撞你不知道自己做得对不对；
+          <b>③ 挑战超出你当前的技能水平</b>——这条最重要也最容易被忽略，如果这三件事你闭着眼都能做，那你今天不会成长，只是在重复。
+        </p>
+
+        <p class="body-copy">
+          最后是那个晚间流程，我觉得是全书最容易执行、收益最高的一个动作：
+          上床前三十到六十分钟，手机调飞行模式。花三到五分钟，拿出本子，写下当天三项成就——可以是任何形式的学习或进步，
+          哪怕是计划外的。然后以收获的心态看这一天。然后明确明天想实现的三项目标。然后通过祈祷或冥想放松，安心入睡。
+          作者说，超过 90% 的人在晚上处于 2 倍模式，通常沉迷于不良习惯和消费行为，尤其是漫无目的地刷手机。
+          而一天中的最后一小时，决定你的睡眠质量，也决定你第二天的状态。
+        </p>
+
+        <div class="claim rv">
+          一句话记住：<b>别管理时间，管理时间的性质。</b>同一天里，一小时专注日顶十小时克罗诺斯。
+        </div>
+
+        <div class="turn rv">
+          到这里，你已经有了目标、标准、动机、参照系、时间。剩下最后一个，也是最难的一个：<b>人。</b>
+          因为前面所有东西，你一个人做不到。而组建队伍恰恰是大多数创始人最不擅长、也最不愿意放手的事。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 第六步 团队 ============ -->
+<section class="chapter" id="ch6">
+  <div class="wrap">
+    <div class="chapter__inner">
+      <aside class="chapter__aside">
+        <div class="chapter__no">06</div>
+        <div class="chapter__tag" style="background:#0E6E66">第六步 · 团队</div>
+        <div class="chapter__title">是谁<br>而非如何</div>
+        <div class="chapter__sub">钢琴家<br>从不会亲自搬钢琴。</div>
+        <div class="kpi"><b>×10</b><span>苏珊接管 TSL 四年后<br>业务的提升幅度</span></div>
+      </aside>
+
+      <div class="chapter__body">
+        <div class="bridge rv">
+          <span class="k">承接</span>
+          <div>
+            上一章你给自己腾出了时间。但空出来的时间如果没人接活，只会变成新的焦虑。
+            这一章要回答的是：<b>怎么把“我做”变成“谁来做”，而且不失控？</b>
+            注意，这不是管理学章节，它讲的是同一件事的最后一环——<b>你交出去的东西，才会长成别人。</b>
+          </div>
+        </div>
+
+        <p class="body-copy">
+          2017 年初，苏珊·基丘克的一年休假才过了五个月，接到一个猎头的电话。猎头在找一个非常特别的职位，
+          特别到他从来没见过这么具体的职位描述，找到合适的人几乎不可能，所以他跟一位朋友抱怨。那位朋友听完立刻想到了苏珊。
+        </p>
+
+        <p class="body-copy">
+          苏珊当时没在找工作。她三十多年没停过，二十出头就拿了工商管理博士，一边带孩子一边在多家大型机构做组织架构调整，
+          干了二十五年多。过去十七年她一直是一家全球公司的高级主管。她累坏了。
+          但听完职位描述，她兴奋了，甚至想提前结束休假。
+        </p>
+
+        <p class="body-copy">
+          这家公司叫 Targeted Strategies Limited（TSL），一家人寿保险经纪公司。它因为一个出色的创新理念而建立，
+          每年盈利数百万美元，但增长已经不可持续。创始人加内特·莫里斯觉得自己才思枯竭。
+          他意识到，要实现 10 倍增长，必须找一个最合适的人来经营。
+        </p>
+
+        <p class="body-copy">
+          面试的时候苏珊非常直接，她开门见山对莫里斯说：
+          “我知道你想做什么，我可以帮你实现目标。我以前就做过很多次类似的事，所以<b>你对雇用我的顾虑是什么呢？</b>”
+          莫里斯列了四到五条顾虑，头一条是：苏珊没有人寿保险行业经验。苏珊一条一条清晰有力地解掉了。
+          莫里斯转头对其他董事说：“我最看好她，我们聘请她吧。”
+        </p>
+
+        <p class="body-copy">
+          她接的活是双重的：第一，取得莫里斯的信任，让他放手管理工作，专注去提升自己的独特才能——为客户提供创新的金融解决方案；
+          第二，重构、优化、扩展公司停滞多年的业务。
+        </p>
+
+        <p class="body-copy">
+          第一个月她做了全面体检：公司赚了多少钱？该收的钱都收到了吗？钱花到哪儿去了？卖的都是些什么保单？
+          在行业里处于什么位置？流程哪里有问题？她发现两件事：<b>第一，莫里斯是公司里唯一创造销售业绩的人；第二，团队里很多人是“遗留的老人”，
+          要么不符合公司真实需求，要么不适合现在的岗位。</b>
+          更关键的是：这些人适应的是公司的 2 倍增长模式，他们希望公司保持现状，而莫里斯想要的是 10 倍增长。
+          苏珊就是书里说的那种“定额破坏者”——她被聘来，就是要打破这套 2 倍增长的模式。
+        </p>
+
+        <p class="body-copy">
+          接下来四年，她走了四步：<b>稳定、优化、成长、转型。</b>
+        </p>
+
+        <ul class="pts rv">
+          <li><em>稳</em><span><b>稳定</b>：让业务正常运转、合乎规范。她把保单、销售额、资金、团队、明显的漏洞全部评估一遍。</span></li>
+          <li><em>优</em><span><b>优化</b>：关键流程标准化和收入多元化。她去跟合作的保险公司和银行聊，发现合作伙伴都不满意，原因是 TSL 缺乏明确的工作流程和系统。这一步要解决的是“莫里斯一个人扛销售”这个死结。</span></li>
+          <li><em>长</em><span><b>成长</b>：基于莫里斯创新的保险结构设计，去跟能卖 TSL 产品的各方建立关系。苏珊找的是会计师事务所的资深合伙人——这些人服务的超高净值客户正是 TSL 的目标客户。她邀请多位合伙人加入团队，他们既懂业务又有人脉，还能跟目标客户有效沟通，一下成了销售主力。</span></li>
+          <li><em>转</em><span><b>转型</b>：新一轮增长前的自我重构。到这一步，莫里斯离开了 TSL 和加拿大保险业，去做另一家公司，为客户提供其他增值服务。苏珊成了实际控制人，跟几位关键人物共同拥有这家公司，同时跟莫里斯保持战略合作。</span></li>
+        </ul>
+
+        <div class="case__res" style="margin-top:22px;max-width:none">
+          四年，业务提升 <b>十倍</b>。今天 TSL 在加拿大的人寿保险销售额，领先同行十倍。
+        </div>
+
+        <p class="body-copy" style="margin-top:22px">
+          请注意这个故事里最微妙的一点：<b>创始人不是被赶走的，是被“解放”出去的。</b>
+          苏珊帮他获得时间自由，他才有空间去深化自己的独特才能，去学习、成长、创新。
+          这就是“是谁而非如何”的最高形态：你不是找个人来执行你的想法，你是找个人来接管你的位置，让你能去做只有你能做的事。
+        </p>
+
+        <figure class="fig rv">
+        <div class="fig-label">FIG. 07</div>
+        <svg viewBox="0 0 660 300" role="img" aria-label="团队四阶段跃迁">
+          <g font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">
+            <line x1="20" y1="277" x2="642" y2="277" stroke="#E1DACA" stroke-width="1"/>
+
+            <rect x="30" y="212" width="120" height="64" fill="#F3EFE6" stroke="#E1DACA"/>
+            <rect x="155" y="176" width="140" height="100" fill="#EFEAF8" stroke="#DCD5F0"/>
+            <rect x="300" y="132" width="150" height="144" fill="#E4F1EF" stroke="#C9E3DF"/>
+            <rect x="455" y="82" width="170" height="194" fill="#DCEDEA" stroke="#B9DAD5"/>
+
+            <g font-family="Georgia,serif" font-style="italic" font-size="11" fill="#B5AC9D">
+              <text x="42" y="234">01</text><text x="167" y="198">02</text>
+              <text x="312" y="154">03</text><text x="467" y="104">04</text>
+            </g>
+
+            <g text-anchor="middle">
+              <text x="90" y="252" font-size="14" font-weight="700" fill="#4E4740">亲力亲为</text>
+              <text x="90" y="270" font-size="9.6" fill="#8C8378">你自己干</text>
+
+              <text x="225" y="216" font-size="14" font-weight="700" fill="#4A3F86">知人善任</text>
+              <text x="225" y="234" font-size="9.6" fill="#7E74B0">交出去，还要盯</text>
+
+              <text x="375" y="172" font-size="14" font-weight="700" fill="#0B5E56">自我管理</text>
+              <text x="375" y="190" font-size="9.6" fill="#4A8A83">团队自己能跑</text>
+
+              <text x="540" y="122" font-size="14" font-weight="700" fill="#0B5E56">自我繁衍</text>
+              <text x="540" y="140" font-size="9.6" fill="#4A8A83">团队能培养团队</text>
+            </g>
+
+            <path d="M540,82 C540,56 508,46 474,38" fill="none" stroke="#0B5E56" stroke-width="1.2" opacity=".5"/>
+            <path d="M540,82 L540,36" fill="none" stroke="#0B5E56" stroke-width="1.2" opacity=".5"/>
+            <path d="M540,82 C540,56 572,46 606,38" fill="none" stroke="#0B5E56" stroke-width="1.2" opacity=".5"/>
+            <g fill="#0B5E56" opacity=".65">
+              <circle cx="474" cy="38" r="3"/><circle cx="540" cy="36" r="3"/><circle cx="606" cy="38" r="3"/>
+            </g>
+            <text x="540" y="22" text-anchor="middle" font-size="9.5" fill="#0B5E56" letter-spacing="1.4">组织自己会长</text>
+          </g>
+        </svg>
+        <figcaption><b>读图</b>四个阶段的分界线不是能力，是「放手」。每上一级，你都要放弃一个让你觉得自己重要的动作。</figcaption>
+      </figure>
+
+        <p class="body-copy">
+          作者把这套东西归纳成四个阶段、三次跨越：
+          <b>从一阶段到二阶段，是“亲力亲为 → 知人善任”</b>——第一阶段的企业家是“坚韧的个体”，要么事必躬亲，要么过度管理为数不多的团队成员；
+          <b>从二到三，是“知人善任 → 自我管理”</b>——你找到了合适的人替代自己，从日常管理里彻底解放出来，转而专心探索新的可能性；
+          <b>从三到四，是“自我管理 → 自我繁衍”</b>——到这一步，你周围的一切都以“可以自我发展、具有独特才能的合作团队”的方式往前推进。
+        </p>
+
+        <p class="body-copy">
+          注意第四阶段的机制。它不是“我有一支好团队”，它是<b>“我的团队也在造团队”</b>。它是一个会自己生长的结构。
+          所以作者说：<b>“想要持续实现 10 倍增长，你除了精进自己的独特才能，更重要的是创建一个能自我管理的公司。”</b>
+        </p>
+
+        <div class="eyebrow c" style="margin-top:44px">案例 · 把会员费涨四倍，砍掉一半会员</div>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">蒂姆·施密特</span>
+              <span class="case__who">USCCA 创始人 · 1997 年起，从 3 人到 615 人</span>
+            </div>
+            <p class="case__txt">
+              1997 年，威斯康星州西本德，一个年轻机械工程师创办了一家三个人的小公司，没有明确市场定位，
+              用他自己的话说：“只要有人付钱，我们什么都做。”
+              十年过去，2007 年，公司还是三个人，年收入大约三十万美元，利润跟十年前比没什么长进。
+              他自己说，这十年他“非常拼命地工作”。<b>这就是 2 倍增长最真实的样子：你很努力，你很累，你的数字十年不动。</b>
+            </p>
+            <p class="case__txt">
+              转折来自一个特别小的场景。1998 年他第一次抱起刚出生的儿子，心里想：“保护这个小家伙是我的职责，但是我不知道要怎么做。”
+              他从小在持枪环境里长大，十二岁父亲教他射击，但他到二十八岁都没拥有过自己的枪。就在抱起孩子那一刻，他有了自卫的念头。
+              他是工程师，做事讲研究：花大量时间研究各种枪型，做足功课，选定型号，开车去枪店。
+              他走进店里直奔玻璃柜台，柜台后面站着一个粗壮大汉，一言不发地盯着他。
+              “先生你好，我可以看看那支枪吗？”那位大汉双臂交叉上下打量他一番，然后很不客气地挖苦：
+              “像你这样的人干吗想要那支枪？”施密特很诧异：“不知道呀，伙计！我这不是在请你帮忙吗？”
+            </p>
+            <p class="case__txt">
+              这次不愉快的经历，让他开始深入研究枪支持有、教育和保护的议题，一钻好几年。
+              2003 年他创立了 USCCA，想出一本杂志，分享这些知识和故事。他花六个月做完首刊，
+              然后<b>在没有告知银行的情况下，从工程公司提了十万美元商业信贷</b>，全部投进印刷和邮寄三万份杂志。
+              三万份寄出去，一千人订阅，每人每年四十七美元。然后他就掉坑里了：一千个读者，等着他每六周出一期新刊。
+            </p>
+            <p class="case__txt">
+              2003 到 2007 年，业务缓慢线性增长。他不会当领导，不懂“是谁而非如何”，事事操心、管东管西，
+              因为他不信任别人，总担心对方把事情搞砸。他雇谁，谁最后都痛苦不堪。
+              2007 年公司开始盈利，年收入近一百万美元、利润二十万，四五个员工，其中一半对自己的工作不满意。
+              就在这一年他想明白两件事：第一，这就是他这辈子想干的事；第二，要让公司继续走，他必须让自己成为一个真正的领导者。
+              他卖了工程公司，买了一栋小办公楼，开始大量读商业和领导力的书，去上企业家运营系统的课。
+              四年后，收入从不到一百万涨到四百万，员工二十人。
+            </p>
+            <p class="case__txt">
+              2011 年是关键转折。他在一次私人辅导里得到一个洞见：把“自卫责任保险”纳入会员核心福利。
+              这个想法很妙，因为当时（甚至现在）自卫的法律界定，大众根本不理解。
+              他把会员体系重新定义成三大支柱：<b>心理准备</b>（每六周一本杂志、几千小时在线课程、几百份指南清单）、
+              <b>身体准备</b>（全美五千多名认证教练、一千五百多家合作射击场）、
+              <b>法律准备</b>（七天二十四小时法律应答、一千多名刑事辩护律师待命、最高两百万美元年度责任保险）。
+            </p>
+            <p class="case__txt">
+              方向清晰了，他做了一个所有人都觉得疯了的决定：从 2003 年创刊起，会员费一直是四十七美元，
+              他把价格提到接近两百美元，涨了近四倍。<b>调价当天，近一半会员退出，续费会员从五万人骤减到两万五千人。</b>
+              但收入翻了一倍多，盈利能力大幅提升。
+            </p>
+            <div class="case__res">
+              为什么他对这个决定非常满意？因为留下来的人，是真正需要这套东西的人。走掉的那一半，本来只是想要一本便宜的杂志。
+              这就是“更高的质量，更少的数量”最赤裸的呈现：<b>你不是在失去客户，你是在筛选客户。</b><br>
+              2011 到 2022 年，十一年，USCCA 的年收入从三四百万美元涨到超过 <b>2.5 亿美元</b>，员工超过 615 人，续会会员超过 70 万。
+            </div>
+          </div>
+        </div>
+
+        <p class="body-copy">
+          施密特后来总结了七条让组织长起来的原则，每一条都值得琢磨：
+          <b>故事力量</b>（需要一个引人入胜、最好真实的创始故事，而且要把客户放在故事中心，让他们成为英雄，而不是你）；
+          <b>理念宣言</b>（永恒的理念建立在原则而非政治之上——USCCA 会员里将近 40% 是民主党人，因为它的立场是原则，不是政治）；
+          <b>象征标志</b>（一个响亮、易识别的名字和符号，有些品牌的标志人愿意纹在身上）；
+          <b>集体仪式</b>（年度展会一两万人聚在一起，入场要出示会员卡，这就是一种仪式）；
+          <b>有对立面</b>（人们更容易因为共同反对什么而团结，而不是因为共同喜欢什么——这本书的对立面就是“2 倍增长思维”）；
+          <b>语言特色</b>（每个有吸引力的组织都有自己的行话，能流利使用这些词的人会被识别为“自己人”）；
+          <b>领导者</b>（领导者不是故事里的英雄，每个参与者才是，领导者的角色是服务、指导、支持）。
+        </p>
+
+        <h3 class="h3" style="margin-top:44px">自我管理不是制度，是原则</h3>
+
+        <p class="body-copy">
+          十九世纪，美国宗教领袖约瑟夫·史密斯在伊利诺伊州建了一个两万人的城市社区。有一次一位立法机构的官员来拜访，
+          非常好奇：你怎么管理这么庞大的人群，还能保持这么好的秩序？我们在伊利诺伊州别的地方根本做不到。
+          史密斯说，其实很容易。“怎么做呢？”
+          <b>“我教给他们正确的原则，他们便会据此实现自我管理。”</b>
+        </p>
+
+        <p class="body-copy">
+          这句话就是“自我管理的公司”的全部秘密：<b>不是靠制度管人，是靠原则让人自管。</b>
+          那什么样的原则能让人自管？作者引了自我决定理论——高水平的内驱力有三个关键因素：
+        </p>
+
+        <ul class="pts rv">
+          <li><em>1</em><span><b>自主性：</b>有选择做什么、如何做、何时做、以及与谁做的自由。</span></li>
+          <li><em>2</em><span><b>精通性：</b>有发展并提升独特才能的境界和技艺的自由。</span></li>
+          <li><em>3</em><span><b>关联性：</b>有与你想要合作的、以 10 倍增长为目标的杰出人才建立变革型关系的自由。</span></li>
+        </ul>
+
+        <p class="body-copy">
+          你对照一下自己公司。这三样，你的团队有几样？
+          如果一个人在你的公司里，不能选做什么、不能练自己的绝活、身边也没有让他敬佩的人——那他凭什么自驱？
+          他只能靠工资和考核。而靠工资和考核驱动的组织，天花板就是线性增长。
+        </p>
+
+        <p class="body-copy">
+          而这一切的地基是信任。史蒂芬·柯维在《信任的速度》里说了一句很反常识的话：
+          <b>“获取信任的方式不是赢得，而是给予。”</b>
+          先给，才有。你先信任团队，团队才值得信任。你等着他们证明自己，他们永远证明不了，因为你没给他们证明的机会。
+          作者说得很直接：如果缺乏信任，变革型领导力就无从谈起。
+        </p>
+
+        <h3 class="h3" style="margin-top:44px">一个最反常识的观点</h3>
+
+        <p class="body-copy">
+          所有管理学书都告诉你：不要让公司依赖任何一个人，要让每个人都可替代。沙利文的说法完全相反。
+          他在《自我管理型公司》里写：“企业的官僚主义态度认为每个人都是可替代的，永远不要依赖任何一个人。
+          但问题是，你要创建一家出色的组织，一个很重要的方式就是让团队成员充分发展自己的独特才能，一直到不可替代的程度。
+          一旦他们因故离开，你没有办法找到替代者，你也就不得不重构新角色。
+          我们有很多这样的成员，如果他们因某些状况离开了，那么他们的职能领域将会留下永久的空洞。”
+        </p>
+
+        <p class="body-copy">
+          他承认这是一种风险。然后他说：<b>“毕竟只有在组织中培养出不可替代的人才，才能成就伟大企业。”</b>
+          这个逻辑你想通就通了：如果每个人都可替代，那你的公司就是一个标准件组装厂，谁走了都能换，那它凭什么比别人强？
+          真正让公司不可复制的，恰恰是那些“走了就补不上”的人。
+        </p>
+
+        <div class="cases rv">
+          <div class="case">
+            <div class="case__top">
+              <span class="case__name">切尔西 与 凯特琳</span>
+              <span class="case__who">作者公司的助理 · 一次没有老板参与的交接</span>
+            </div>
+            <p class="case__txt">
+              作者的助理切尔西，两年前刚来时职责很宽，管日程、管各种事，她自己家里还有三个孩子。
+              随着作者的目标越来越大，交给她的活越来越重，她开始撑不住。
+              同时，她对自己真正感兴趣的业务有了更清楚的认识：她想专注的 20%，是帮作者做规划、做安排、在团队执行大项目时提供支持；
+              她想交出去的 80%，是组织发展和大型项目的跟进落实。
+            </p>
+            <p class="case__txt">
+              然后她自己找了凯特琳·莫滕森来接这块。凯特琳喜欢组织发展，喜欢跟流程，喜欢完成大任务，以解决问题为乐。
+            </p>
+            <div class="case__res">
+              切尔西的工作满意度提升了十倍，她在那 20% 上的表现也提升了十倍。凯特琳也找到了自己的 20%。
+              这就是“自我繁衍”的真实样子：不是老板分配任务，是<b>每个人自己划出 20%，然后自己找人来接 80%</b>。
+              而作者做了什么？他什么都没做。他只是创造了一个允许这件事发生的环境，然后放手。
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar rv">
+          <div class="action-bar__k">一句话记住</div>
+          <div class="action-bar__v">
+            <b>“钢琴家从不会亲自搬钢琴。”</b>你亲自搬，不是勤奋，是让整支乐队等你。
+          </div>
+        </div>
+
+        <div class="turn rv">
+          好，正面的东西讲完了：六步，六个故事。但我知道你心里有几个疑问。
+          这套东西是不是只适用于已经有资源的人？砍错了怎么办？还有——这本书自己有没有没讲清楚的地方？
+          有，而且作者也承认了一些。下一节专门讲边界。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 边界 ============ -->
+<section class="blk blk--paper2" id="limits">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-head__no">07<span>THE EDGE</span></div>
+      <div>
+        <div class="eyebrow c">反面与边界</div>
+        <h2 class="h2">这本书<em>不骗你</em>的地方</h2>
+        <p class="lead">
+          前面六步听起来很顺。但任何一本由教练写的书，都有两个问题：<b>它假设你有某种自由度，它只记得成功的那批人。</b>
+          这一节先说作者自己承认的，再说他没说、但我认为你必须知道的。凡是“我加的”，我都会写明。
+        </p>
+      </div>
+    </div>
+
+    <div class="warn rv">
+      <div class="warn__h">作者自己承认的局限</div>
+      <p class="body-copy" style="max-width:none">
+        他有一位朋友在一家《财富》五百强公司做中层管理，读到一百页的时候既受启发又特别沮丧。原话是：
+      </p>
+      <p class="body-copy" style="padding-left:20px;border-left:2px solid rgba(178,58,46,.3);color:var(--ink)">
+        “作为一家《财富》五百强上市公司的中层管理者，我又觉得特别沮丧。倒不是因为你的写作或 10 倍增长这个概念本身，
+        而是就我目前所在的位置，去真正地贯彻执行你所说的改变几乎是不可能的。在一家大型企业里，官僚体制层层叠叠，
+        你想要做出实质性的改变非常困难。”
+      </p>
+      <p class="body-copy" style="max-width:none">
+        作者没有反驳。他的回应是：这本书的写作初衷，是面向高层次的企业家，他们不仅在生活上有很大的自由度，而且在不断寻求更大的自由。
+        他还说了更硬的一句话：<b>“你不可能以现有模式来实现 10 倍增长。这其中不仅包括你的业务和战略模式，也包括你的心理状态和身份认定。”</b>
+        这意味着：如果你现在的位置让你连自己的日程都做不了主，那关于团队、关于时间的那两章，你需要打个折听。
+        但前面那些——目标即过滤器、标准即身份、收获思维、想要而非需要——<b>跟你有没有权力无关，那是你心里的事。</b>
+      </p>
+    </div>
+
+    <div class="warn warn--soft rv">
+      <div class="warn__h">最容易被误读的一点</div>
+      <p class="body-copy" style="max-width:none">
+        作者自己点破了这个误读。他说，10 倍增长现在已经是创业圈、金融界和个人成长领域的热门概念，
+        但大多数人对它的含义存在根本性误解：
+        “他们对这一概念的理解还停留在字面上，这与其真实含义背道而驰……更严重的是，对 10 倍增长的渴求使他们误入歧途，
+        沉迷于对‘更多’的无尽追求。”
+      </p>
+      <p class="body-copy" style="max-width:none">
+        你身边一定有这种人：定了十倍目标，然后开始加班、接更多单、铺更多渠道、招更多人。他很激动，团队很累，
+        半年后一切回到原样，只是大家更疲惫了。为什么？<b>因为他把 10 倍当成了“更多的 2 倍”。</b>
+        而这本书反复在说的是：10 倍是更少。陈玮先生在推荐序里说：“光喊口号是没用的，还需要实实在在的改变。”
+      </p>
+      <p class="body-copy" style="max-width:none">
+        那“实实在在的改变”是四件事<b>同时</b>发生：<b>你的目标变了</b>（从“提高百分之十”变成“做一个现在不存在的东西”）；
+        <b>你的标准变了</b>（从“客户能接受”变成“我认可”）；
+        <b>你的身份变了</b>（从“什么都做的老板”变成“只做一件事的专家”）；
+        <b>你的团队变了</b>（从“帮我干活的人”变成“接我位置的人”）。四件事缺一件，10 倍就变成口号。
+      </p>
+    </div>
+
+    <div class="warn warn--mine rv" style="border-color:rgba(124,116,106,.3);background:#fff">
+      <div class="warn__h" style="color:var(--ink2)">
+        <span style="display:none"></span>以下四条是我加的 · 书里没明说
+      </div>
+      <p class="body-copy" style="max-width:none;margin-bottom:18px">
+        这四种情况，我认为不该用 10 倍思维。不然很多人会被这套东西带沟里。
+      </p>
+      <ul class="pts" style="max-width:none">
+        <li><em>1</em><span><b>你还在 survival 阶段。</b>公司账上的钱只够发两个月工资，产品还没找到付费用户。
+        这时最该做的不是设十倍目标、砍掉 80% 客户——你还没有 80% 可以砍。你该做的是活下去，找到第一个愿意付钱的人。
+        书里所有案例的共同前提是“你已经有一个能跑通的小系统”：卡森有四十人团队，琳达有五十万美元佣金，查德有三千万美元资产。
+        <b>他们砍的是“有效的但不够好的”，不是“唯一能活命的”。</b></span></li>
+        <li><em>2</em><span><b>你的现金流撑不住转型期。</b>卡森花了十八到二十四个月才组建好新团队；琳达开拓新区域时三年没拿到回报，
+        还在往里贴存款；施密特涨价当天掉了一半会员。这些都是有代价的。作者没有隐瞒代价，但他也没有强调“你得先有钱扛住”。
+        所以我的建议是：<b>转型和现金流分开算</b>。先砍一小块试试——砍掉 10% 最差的客户，看三个月，有把握了再砍 30%。
+        不要一次性砍掉 80% 然后盼着奇迹。</span></li>
+        <li><em>3</em><span><b>你的独特才能还没找到。</b>这条最关键。整本书的地基是“独特才能”，如果你还不知道自己那两三项是什么，
+        你就没法判断什么该砍。这时候该做的不是砍，是试：用九十天试三件事，看哪件让你“毫无保留”，哪件让你“掉进兔子洞”。
+        找到了，再谈舍弃。</span></li>
+        <li><em>4</em><span><b>你正在经历重大的家庭或健康问题。</b>这种时候追求 10 倍增长是不合时宜的。
+        作者自己在书里反复讲恢复、讲自由日、讲陪家人，他不是在鼓励你燃烧自己。
+        <b>10 倍增长是关于自由的，不是关于牺牲的。如果它让你更不自由，那你搞错了。</b></span></li>
+      </ul>
+    </div>
+
+    <div class="warn rv">
+      <div class="warn__h">最容易踩的四个坑</div>
+      <div class="pit">
+        <div>
+          <h5>① 把 10 倍当成 KPI</h5>
+          <p>10 倍不是明年的业绩指标。它是一个方向、一个过滤器、一个身份声明。你把它写成 KPI 分下去，
+          团队会立刻用 2 倍的方法去凑那个数字——加人、加时长、加渠道。然后你会得到一堆虚假的增长，和一个散掉的团队。
+          作者说得很清楚：10 倍不关乎具体结果，关乎过程。它是一套操作系统，不是一张成绩单。</p>
+        </div>
+        <div>
+          <h5>② 只砍不建</h5>
+          <p>这是最危险的一个。你把 80% 砍掉了，但没有建起新的 20%。结果是收入掉了，团队慌了，你也慌了，
+          然后你赶紧把砍掉的捡回来。这一轮下来，你不仅没长，还损失了信誉。
+          正确顺序是<b>先建，再砍</b>：卡森先花两年建团队再砍客户，琳达先培养布拉德八个月再交出去，施密特先建好三大支柱再涨价。</p>
+        </div>
+        <div>
+          <h5>③ 一个人硬扛</h5>
+          <p>你知道该雇人，但你觉得“请不起”“教不会”“还不如我自己快”。作者对这件事的判断非常直接：
+          <b>你无法承受不聘请“那个谁”的代价。</b>而且他说了一句很戳的话：你亲自回复邮件、亲自问询、亲自处理方方面面，
+          并不会显得你高水平，反而会让你看上去势单力薄，让人不由怀疑你的服务水平和专业能力。</p>
+        </div>
+        <div>
+          <h5>④ 用差距思维追 10 倍</h5>
+          <p>这个坑最隐蔽也最伤身。你定了个十倍目标，然后每天拿现状跟它比。比一次挫败一次，比一个月你开始怀疑自己，
+          比一年你可能就抑郁了。原话是：“如果你困在差距思维中，那么追求 10 倍增长会让你充满创伤。你的目标不会激励你，
+          反而会让你筋疲力尽。”正确姿势是<b>用 10 倍的目标指方向，用过去的自己量进度</b>。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn warn--soft rv" style="border-color:rgba(124,116,106,.28);background:#F7F5F0">
+      <div class="warn__h" style="color:var(--ink2)">一个我必须说出来的疑问 · 我加的</div>
+      <p class="body-copy" style="max-width:none">
+        这本书里的案例，全是成功者。卡森做到了，琳达做到了，查德做到了，施密特做到了，苏珊做到了。
+        他们都是战略教练的客户，都是被验证过的样本。但那些用了同样的方法、结果失败的人呢？他们没有进这本书。
+        这叫<b>幸存者偏差</b>。任何一本由教练写的书都会有这个问题——客户里成功的那批成了案例，失败的那批消失了。
+      </p>
+      <p class="body-copy" style="max-width:none">
+        我不是说这套方法没用。恰恰相反，我认为它的内核非常硬：目标即过滤器、标准即身份、质量优于数量、是谁而非如何。
+        这四条在任何时代都成立。但要提醒你：<b>这些幸存者除了方法对，还有运气、时机、行业周期、个人天赋。</b>
+        琳达赶上了美国房地产的黄金二十年，施密特赶上了美国隐蔽持枪许可证爆发的那波浪潮，唐纳森赶上了 YouTube 的算法红利。
+      </p>
+      <p class="body-copy" style="max-width:none">
+        <b>方法是必要条件，不是充分条件。</b>所以你读完不要问“我照做能不能也做到一百四十亿”，你该问的是：
+        “我能不能比现在的自己，做出一次真正的质变？”这个问题，答案是你可以。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 收束 ============ -->
+<section class="blk" id="close">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-head__no">08<span>THE CLOSE</span></div>
+      <div>
+        <div class="eyebrow c">收束</div>
+        <h2 class="h2">知道在哪里<em>画叉</em></h2>
+        <p class="lead">
+          这本书通篇在讲的，其实是同一件事。最后三个故事，把它收拢成一个动作。
+        </p>
+      </div>
+    </div>
+
+    <div class="cases rv" style="margin-top:40px">
+      <div class="case">
+        <div class="case__top">
+          <span class="case__name">一张五万美元的账单</span>
+          <span class="case__who">作者引用的故事 · 我怀疑是虚构的，但它太精准了</span>
+        </div>
+        <p class="case__txt">
+          一家核电站出了问题。能源生成速度变慢，整个电站效率下降，遇到了极端的工作瓶颈。
+          工程师们折腾了好几个月，一无所获，最后只好请一位顶尖的工程顾问。
+          这个人到了之后，花几个小时仔细看每一个细节，研究几百个仪表盘，记录数据，做计算。
+          干了一整天，他从口袋里掏出一支标记笔，爬上梯子，在其中一个仪表上画了一个大大的叉，说：
+          <b>“更换一下这个，一切都将恢复正常。”</b>然后他就回家了。
+        </p>
+        <p class="case__txt">
+          当天晚些时候，电站经理收到顾问助理发来的邮件，附一张五万美元的账单。经理震惊了。
+          这个一直没解决的问题，每周让电站损失几十万美元，但他还是觉得这钱太贵。他回复说：
+          “不到一天的工作怎么可能价值五万美元？他所做的不过是画了一个叉而已。”
+        </p>
+        <div class="case__res">
+          助理回：“画一个叉只需一美元，但是<b>知道在哪里画叉</b>，价值四万九千九百九十九美元。”
+        </div>
+        <p class="case__txt" style="margin-top:12px">
+          博恩·崔西有一句话总结得特别好：“知道在哪里画叉，就是你的核心竞争力。”
+          这本书通篇在讲的其实就是这件事。它不是教你更用力地画叉，它是教你<b>怎么知道该在哪里画</b>。
+          而“知道在哪里画”这件事，是靠三样东西堆出来的：你的目标够不够远，你的标准够不够高，你的独特才能磨得够不够深。
+          三样都有了，你画一个叉，值五万美元；三样都没有，你画一万个叉，不值五美元。
+        </p>
+      </div>
+
+      <div class="case">
+        <div class="case__top">
+          <span class="case__name">一个宣教团的一点五小时</span>
+          <span class="case__who">作者的亲身经历 · 约 200 名传教士</span>
+        </div>
+        <p class="case__txt">
+          他受邀去给一个教会宣教团的领导层做分享。领导层准备了一份电子表格，展示过去十二个月的成果：
+          他们让大约四百三十人成功受洗。数据拆开是：40% 的受洗者来自教会内部信众的引荐；
+          34% 来自宣教团自己的努力，其中很大一部分（13%）来自传教对象的引荐；剩下 26% 是受社交媒体影响。
+        </p>
+        <p class="case__txt">
+          作者问：你们平均一天投入多长时间传教？“八小时。”
+          “这八小时里，有多少时间是跟教会信众一起度过的？”“可能一小时吧。”
+          “社交媒体上呢？”“可能十五到三十分钟。”
+          作者说，恕我直言，也就是说你们平均一天只有<b>一点五小时</b>，投入在那些贡献了 66% 受洗人数的活动上？
+        </p>
+        <p class="case__txt">
+          一点五除以八，18.75%。不到 20%。而这不到 20% 的时间，产出了 80% 的成果。
+          然后他讲了一件更大胆的事：如果你们想要受洗人数翻倍，那就应该<b>把电子地图上的数字点减少一半</b>。
+          全场震动。因为这些人一直以来的做法是多接触、多传教、多撒网，把地图上的点越铺越多。
+          但作者指出，那些点里大部分根本不会受洗，因为它们是靠转化率不到百分之一的活动找来的。
+        </p>
+        <p class="case__txt">
+          一位传教士说：可是一直以来，我们都被教导说要广撒网才能多收鱼。作者回答：
+          <b>“如果网撒进了错误的池塘，又怎么可能有鱼呢？”</b>
+          另一位传教士举手说：这让我想起彼得和他兄弟整夜努力钓鱼，却一无所获的故事。耶稣来了之后告诉他们，
+          在船的另一侧放网，结果立刻就有了很多鱼，几乎让船都快沉了。
+        </p>
+        <div class="case__res">
+          这个回应特别美。因为它说的不是“更努力地钓鱼”，是<b>换个方向下网</b>。而那个方向的选择，来自一个更高的视角。
+        </div>
+      </div>
+    </div>
+
+    <h3 class="h3 rv" style="margin-top:52px">意识地图：从恐惧走向自由</h3>
+
+    <p class="body-copy">
+      最后一个概念，也是全书的收尾。大卫·霍金斯博士在《意念力》里提出了一张“意识地图”，
+      把人的精神和情感状态从二十（羞耻）排到一千（开悟）。低于两百（勇气）的全部来自负面情绪：
+      内疚三十、冷漠五十、恐惧一百、愤怒一百五十；往上是接受三百五、爱五百、喜悦五百四、平静六百。
+    </p>
+
+    <p class="body-copy">
+      霍金斯研究了几十年，在数百万人身上测过。他发现一件事：<b>普通人终其一生，在这个量表上的进阶幅度，只有五个刻度。</b>
+      五个刻度。你活一辈子，从一百五十到一百五十五。
+      他还发现，全球超过 80% 的人口处在恐惧（一百）到愤怒（一百五十）之间。
+      而因为大多数人一生的上升不超过五，所以大部分人永远无法摆脱被恐惧或愤怒驱动的状态。
+    </p>
+
+    <p class="body-copy">
+      但也有一些人，能在相对短的时间里上涨几百个点。霍金斯说，这种成长人人皆有可能，只不过选择者寥寥无几。
+      那怎么涨？作者的回答是：<b>承诺和勇气。</b>
+      一切进步的起点是坦诚面对。当你为了追求 10 倍梦想做出承诺，并付出勇气为之奋斗时，你会自然到达更高的区域。
+      而这条路的本质，作者说是<b>“剥去层层的外在束缚，找到‘大卫’的过程”</b>。
+    </p>
+
+    <div class="claim rv">
+      你看，这个比喻又回来了。米开朗琪罗去掉不属于大卫的部分，<b>你也要去掉不属于你的部分。</b>
+    </div>
+
+    <p class="body-copy">
+      霍金斯还给了一组数据，说明这件事的杠杆有多大：一个生活在乐观之中、对他人持非评判态度（310）的人，
+      能抵消九万个处在低能量状态的人产生的影响；一个充满纯净爱意、对生命深怀敬畏（500）的人，能抵消七十五万个；
+      一个生活在启示、喜乐和无尽平和（600）的人，能抵消一千万个。
+      这些数字准不准其实不重要，它要说的道理很简单：<b>你的能量层级，决定你的影响力半径。</b>
+      而当你把独特才能磨得越深，你的能量越纯，你影响世界的方式就越不靠“推”，越靠“吸引”。
+    </p>
+
+    <div class="action-bar rv">
+      <div class="action-bar__k">真正的瓶颈</div>
+      <div class="action-bar__v">
+        这本书讲了六步、三十多个案例、六套模型。但你回头看，每一章的最后都指向同一个地方：
+        <b>你的目标有多远，你的标准有多高，你的独特才能有多深。</b>这三样都长在你身上。
+        所以真正的瓶颈从来不是资源、不是市场、不是团队——是你。<b>这也意味着，它是唯一你能直接改的东西。</b>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 行动 ============ -->
+<section class="blk blk--paper2" id="acts">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-head__no">09<span>DO IT</span></div>
+      <div>
+        <div class="eyebrow c">今晚就能开始</div>
+        <h2 class="h2">六件事，<em>七天实验</em></h2>
+        <p class="lead">
+          前面九节都是“理解”。这一节是“动作”。六件事按顺序做，每件事都对应前面的一步——
+          如果你只记得方法、不记得原理，做到第三步就会卡住，所以我标了出处。
+        </p>
+      </div>
+    </div>
+
+    <div class="acts rv">
+      <div class="act">
+        <div class="act__n">01</div>
+        <div class="act__t"><b>写下那个“不可能”的数字。</b>不是明年的业绩目标，是十年后的状态。写具体：多少人、多少收入、什么客户、你一天在干什么。
+        然后写一句“这看起来绝不可能，除非……”，把三个条件列出来。<span style="color:var(--faint)">（对应第一步）</span></div>
+        <div class="act__w">20 分钟</div>
+      </div>
+      <div class="act">
+        <div class="act__n">02</div>
+        <div class="act__t"><b>列一张 80% 清单。</b>把你这周实际做的事全写下来，标出哪些是“只有你能做”、哪些是“谁做都行”。
+        然后用一句话回答：如果只能保留三件，是哪三件？<span style="color:var(--faint)">（对应第一步与第六步）</span></div>
+        <div class="act__w">30 分钟</div>
+      </div>
+      <div class="act">
+        <div class="act__n">03</div>
+        <div class="act__t"><b>算一次梦想支票。</b>写下你迄今为止靠独特才能拿到的最高报酬，乘以十。然后只回答两个问题：
+        我得提供什么价值，才让这个价合理？我的独特才能要到什么标准，才让人毫不犹豫？<span style="color:var(--faint)">（对应第四步）</span></div>
+        <div class="act__w">30 分钟</div>
+      </div>
+      <div class="act">
+        <div class="act__n">04</div>
+        <div class="act__t"><b>给三个月后的自己定一条标准。</b>用 4C 检查它：我真的承诺了吗（有没有付出代价）？我愿意承受几个月的不适吗？
+        我是否在等“有能力了再说”？<span style="color:var(--faint)">（对应第二步）</span></div>
+        <div class="act__w">20 分钟</div>
+      </div>
+      <div class="act">
+        <div class="act__n">05</div>
+        <div class="act__t"><b>重排下个月的日历。</b>先钉死四天自由日（不接工作联系），再排八个专注日（只放 20%），剩下的才是缓冲。
+        再把所有会议压到同一天。<span style="color:var(--faint)">（对应第五步）</span></div>
+        <div class="act__w">30 分钟</div>
+      </div>
+      <div class="act">
+        <div class="act__n">06</div>
+        <div class="act__t"><b>雇第一个“谁”。</b>不是招一个助手，是找一个人接走你最讨厌、最不擅长、又占了最多时间的那块活。
+        先算它值多少钱，再谈请不请得起。<span style="color:var(--faint)">（对应第六步）</span></div>
+        <div class="act__w">本周内</div>
+      </div>
+    </div>
+
+    <div class="week rv">
+      <div class="week__h">七天实验 · 不改变任何业务，只改变看的方式</div>
+      <div class="week__row"><div class="week__d">Day 1</div><div class="week__c">写下你人生里已经完成的五次“10 倍跃升”（学走路、学说话、上学、搬家、成为父母、换行业都算）。每次标出：当时的 20% 是什么，舍弃的 80% 是什么。</div></div>
+      <div class="week__row"><div class="week__d">Day 2</div><div class="week__c">今天只做三件事，每件都写成“可交付的结果”，不是“推进某某”。做完就收工。</div></div>
+      <div class="week__row"><div class="week__d">Day 3</div><div class="week__c">找一个你羡慕的人，写下你羡慕他的哪三项。然后问：这三项是他的适应性函数，还是我的？</div></div>
+      <div class="week__row"><div class="week__d">Day 4</div><div class="week__c">挑一个客户或一个项目，诚实回答：如果它明天消失，我会松一口气还是心疼？松一口气的，就是 80%。</div></div>
+      <div class="week__row"><div class="week__d">Day 5</div><div class="week__c">对一件你一直在忍的事说“那就算了”。不用是大决定，小到一次会议、一个不合适的合作都行。观察你说完之后的身体感受。</div></div>
+      <div class="week__row"><div class="week__d">Day 6</div><div class="week__c">晚上不看手机，写下今天的三项胜利。写完用“回望起点”的方式读一遍，不要用“遥望地平线”的方式读。</div></div>
+      <div class="week__row"><div class="week__d">Day 7</div><div class="week__c">复盘：这七天里，哪一个瞬间你觉得时间变慢了（凯洛斯）？那件事就是你的 20% 的方向。</div></div>
+    </div>
+
+    <p class="note rv" style="margin-top:22px;max-width:60em">
+      这七天不改业务、不冒风险，只做一件事：让你体会“换一双眼睛看”是什么感觉。
+      如果你连七天都做不完，那说明你现在的日程已经完全不归你管——那本身就是最重要的诊断结果。
+    </p>
+  </div>
+</section>
+
+<!-- ============ 附录 ============ -->
+<section class="blk" id="appendix">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-head__no">10<span>APPENDIX</span></div>
+      <div>
+        <div class="eyebrow c">速查附录</div>
+        <h2 class="h2">六个模型、五张模板、<em>十二句话</em></h2>
+        <p class="lead">
+          读完正文之后，这里是你回来查的地方。模型只给一句话和“什么时候别用”，因为解释在正文里。
+        </p>
+      </div>
+    </div>
+
+    <div class="models rv" style="margin-top:44px">
+      <div class="model model--a">
+        <div class="model__idx"><span>M 01</span><span>STEP 01</span></div>
+        <h4>10 倍过滤器</h4>
+        <p class="model__def"><b>一句话：</b>把目标拉到十倍，让 99% 的选项自己消失。</p>
+        <dl>
+          <dt>怎么用</dt><dd>问“这看起来绝不可能，除非……”，把条件列出来。</dd>
+          <dt>什么时候别用</dt><dd>你还在找第一个付费用户时。此时需要的是活下来，不是筛选。</dd>
+        </dl>
+        <p class="model__one">它不产生动力，它产生<b>排除</b>。</p>
+      </div>
+      <div class="model model--b">
+        <div class="model__idx"><span>M 02</span><span>STEP 02</span></div>
+        <h4>4C 公式</h4>
+        <p class="model__def"><b>一句话：</b>承诺 → 勇气 → 能力 → 信心，顺序不能倒。</p>
+        <dl>
+          <dt>怎么用</dt><dd>先付出代价（钱、时间、机会），再等能力长出来。</dd>
+          <dt>什么时候别用</dt><dd>把承诺当赌注时。承诺的前提是你有基本盘可守。</dd>
+        </dl>
+        <p class="model__one">能力是承诺的副产品，<b>不是前提</b>。</p>
+      </div>
+      <div class="model model--c">
+        <div class="model__idx"><span>M 03</span><span>STEP 03</span></div>
+        <h4>需要 vs 想要</h4>
+        <p class="model__def"><b>一句话：</b>需要要证明，想要只要创造。</p>
+        <dl>
+          <dt>怎么用</dt><dd>每次想说“我需要”时，改成“我想要”，然后不解释。</dd>
+          <dt>什么时候别用</dt><dd>把“想要”当成不负责任的借口时。它成立的前提是不伤害、不夺取。</dd>
+        </dl>
+        <p class="model__one">需要是别人开的清单，<b>想要是你自己写的那张</b>。</p>
+      </div>
+      <div class="model model--d">
+        <div class="model__idx"><span>M 04</span><span>STEP 04</span></div>
+        <h4>差距 vs 收获</h4>
+        <p class="model__def"><b>一句话：</b>用理想指方向，用起点量距离。</p>
+        <dl>
+          <dt>怎么用</dt><dd>每天写三项胜利；从三年问到二十四小时那串问题。</dd>
+          <dt>什么时候别用</dt><dd>用它来逃避该面对的差距时。收获思维不是自我安慰。</dd>
+        </dl>
+        <p class="model__one">理想是地平线，<b>起点是里程碑</b>。</p>
+      </div>
+      <div class="model model--a">
+        <div class="model__idx"><span>M 05</span><span>STEP 05</span></div>
+        <h4>三种时间</h4>
+        <p class="model__def"><b>一句话：</b>自由日恢复、专注日出活、缓冲日准备。</p>
+        <dl>
+          <dt>怎么用</dt><dd>先钉死恢复日，再往里填工作，顺序不能反。</dd>
+          <dt>什么时候别用</dt><dd>把它当排期技巧时。它改的是时间的性质，不是容量。</dd>
+        </dl>
+        <p class="model__one">专注是收缩，<b>恢复是扩张</b>。</p>
+      </div>
+      <div class="model model--b">
+        <div class="model__idx"><span>M 06</span><span>STEP 06</span></div>
+        <h4>谁，而非如何</h4>
+        <p class="model__def"><b>一句话：</b>不要问怎么做得更好，问谁来做。</p>
+        <dl>
+          <dt>怎么用</dt><dd>把“只有我能做”的事列出来，剩下的找人来接。</dd>
+          <dt>什么时候别用</dt><dd>核心独特才能也交出去时。交的是 80%，不是 20%。</dd>
+        </dl>
+        <p class="model__one">钢琴家<b>从不会亲自搬钢琴</b>。</p>
+      </div>
+    </div>
+
+        <h3 class="h3 rv" style="margin-top:56px">四套操作流程</h3>
+    <div class="sop rv">
+      <div class="sop__item">
+        <div class="sop__h"><b>01</b><h4>目标重构</h4></div>
+        <div class="sop__when">用在：季度规划、年度复盘、团队在“做哪个”上吵不出结果时</div>
+        <ol class="sop__steps">
+          <li>写下你现在<b>真实在追</b>的目标，包括那些没写进 OKR 的。</li>
+          <li>把它乘以十，写成具体状态（多少人、什么客户、你一天干什么）。</li>
+          <li>问：这看起来绝不可能，<b>除非</b>……列出三个必要条件。</li>
+          <li>对每个条件，问“谁能做到”，而不是“我怎么做到”。</li>
+          <li>列出为了腾出资源，<b>必须停止</b>的三件事。（这一栏空着，整张表就白填）</li>
+        </ol>
+      </div>
+      <div class="sop__item">
+        <div class="sop__h"><b>02</b><h4>标准升级</h4></div>
+        <div class="sop__when">用在：想提价、想筛客户、想拒绝一个“还不错”的机会时</div>
+        <ol class="sop__steps">
+          <li>写下新标准，写得让外人能一眼判断合格与否。</li>
+          <li><b>先承诺</b>：付出一个真实代价（公开、投入钱、退掉旧单）。</li>
+          <li>预备好“勇气期”：预计三到六个月收入下降，提前算清能扛多久。</li>
+          <li>在勇气期里只做一件事：把能力补上，不要改标准。</li>
+          <li>第一单成交后，<b>立刻再提一档</b>——信心来自上一次的落地。</li>
+        </ol>
+      </div>
+      <div class="sop__item">
+        <div class="sop__h"><b>03</b><h4>时间重排</h4></div>
+        <div class="sop__when">用在：每个月排日历、或者感觉“一天什么都没干就没了”时</div>
+        <ol class="sop__steps">
+          <li>先钉死恢复日：整月挑出四天，标记为<b>不可预约</b>。</li>
+          <li>再排专注日：每周两到三天，只放 20% 的事，不排会。</li>
+          <li>把会议压到同一天（作者的做法的周五），其余日子清空。</li>
+          <li>每天只写三件“可交付”的事，做完收工。</li>
+          <li>睡前三十到六十分钟：飞行模式，写三项胜利，定明天三项。</li>
+        </ol>
+      </div>
+      <div class="sop__item">
+        <div class="sop__h"><b>04</b><h4>交接一个人</h4></div>
+        <div class="sop__when">用在：你准备雇第一个“谁”，或者想把某块活彻底交出去时</div>
+        <ol class="sop__steps">
+          <li>列出你这周做的所有事，标出“谁做都行”的那些。</li>
+          <li>挑其中<b>最耗时且你最讨厌</b>的一块，作为第一个交接对象。</li>
+          <li>算它值多少钱：这块活占你多少小时 × 你小时的机会成本。</li>
+          <li>写下交接后的验收标准，而不是工作步骤（给标准，不给流程）。</li>
+          <li>交出去之后<b>不插手</b>：允许他用和你不一样的方法做对。</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3 class="h3 rv" style="margin-top:56px">五张可以直接抄的模板</h3>
+    <div class="tools rv">
+      <details class="tool rv">
+        <summary><span class="tool__n">01</span><span class="tool__t">10 倍目标重构表<span class="tool__hint">季度规划 · 年度复盘</span></span></summary>
+        <div class="tool__body">
+          <div class="tool__why">
+            <div><b>何时用</b>季度规划、年度复盘、团队在「做哪个」上吵不出结果时。</div>
+            <div><b>关键提醒</b>「停止做」那一栏空着，整张表就白填了。</div>
+          </div>
+          <div class="tpl"><button class="copy">复制</button><pre>【10 倍目标重构表】
+
+一、当前目标（现在真实在追的）
+____________________________________________
+
+二、十倍版本（写具体数字或具体状态，允许荒谬）
+____________________________________________
+
+三、这个目标看上去绝不可能，除非……
+ 1. 需要的人是：________________________________
+ 2. 需要的能力是：______________________________
+ 3. 需要放弃的是：______________________________
+
+四、那么，我停止做（当前 80% 低效事务，至少写 5 项）
+ 1. ____________________________________________
+ 2. ____________________________________________
+ 3. ____________________________________________
+ 4. ____________________________________________
+ 5. ____________________________________________
+
+五、那么，我开始做（全新的 20% 高杠杆动作）
+____________________________________________
+
+六、那么，我去找谁（关键人物／资源）
+____________________________________________
+
+七、未来 90 天唯一主攻方向（只填一条）
+____________________________________________</pre></div>
+        </div>
+      </details>
+<details class="tool rv">
+        <summary><span class="tool__n">02</span><span class="tool__t">身份升级四行表<span class="tool__hint">提价 · 筛客 · 设边界之前</span></span></summary>
+        <div class="tool__body">
+          <div class="tool__why">
+            <div><b>何时用</b>决定提价 / 筛客 / 拒绝某类项目，但心里发虚时。</div>
+            <div><b>关键提醒</b>「勇气」那一行必须写数字，写不出就是还没决定。</div>
+          </div>
+          <div class="tpl"><button class="copy">复制</button><pre>【身份升级四行表】
+
+旧身份：________________________________________
+新身份：________________________________________
+
+承诺（停止做的旧行为，外部可观察）
+→ 我停止：______________________________________
+
+勇气（我愿意承受的短期损失，写具体数字）
+→ 我接受：______________________________________
+
+能力（必须补的三项，最多三项）
+→ 我学习：1. ______________  2. ______________  3. ______________
+
+信心（一个能证明新身份的可交付物）
+→ 我展示：______________________________________
+
+复盘日期：____________  实际结果：__________________</pre></div>
+        </div>
+      </details>
+<details class="tool rv">
+        <summary><span class="tool__n">03</span><span class="tool__t">每日三胜清单<span class="tool__hint">每晚 3 分钟</span></span></summary>
+        <div class="tool__body">
+          <div class="tool__why">
+            <div><b>何时用</b>每天睡前 3–5 分钟，尤其「忙了一天却什么都没做成」的日子。</div>
+            <div><b>关键提醒</b>不要写流水账，要写「收获」。连续写 21 天再回看。</div>
+          </div>
+          <div class="tpl"><button class="copy">复制</button><pre>【每日三胜 · ____年__月__日】
+
+今日三胜
+1. ______________________  → 它让我多了：____________
+2. ______________________  → 它让我多了：____________
+3. ______________________  → 它让我多了：____________
+
+今天最该被记住的一个瞬间
+____________________________________________
+
+明天三个重点（只写三条，每条都要能判断「做完没」）
+1. ____________________________________________
+2. ____________________________________________
+3. ____________________________________________
+
+今天我为自己的 20% 投入了多久：______ 小时</pre></div>
+        </div>
+      </details>
+<details class="tool rv">
+        <summary><span class="tool__n">04</span><span class="tool__t">梦想支票模板<span class="tool__hint">定年度目标时</span></span></summary>
+        <div class="tool__body">
+          <div class="tool__why">
+            <div><b>何时用</b>为下一年 / 三年定目标，或发现自己越来越保守时。</div>
+            <div><b>关键提醒</b>这不是财务计划，是身份计划。金额要让你觉得荒谬。</div>
+          </div>
+          <div class="tpl"><button class="copy">复制</button><pre>【梦想支票】
+
+凭票支付：________________________（我的名字）
+金额：____________________________（现有最高报酬 × 10）
+用途：____________________________（这笔钱买的是什么自由）
+兑现日期：________________________
+
+── 倒推 ──────────────────────────────
+
+1. 我需要为对方创造多少价值，这笔钱才显得合理？
+   → ______________________________（通常是金额的 5–10 倍）
+
+2. 我的独特才能需要达到什么标准？
+   → ______________________________
+
+3. 我要服务谁（成为谁的英雄）？
+   → ______________________________
+
+4. 为此我必须先放弃什么？
+   → ______________________________</pre></div>
+        </div>
+      </details>
+<details class="tool rv">
+        <summary><span class="tool__n">05</span><span class="tool__t">三种日子日历排布表<span class="tool__hint">每季度开始前</span></span></summary>
+        <div class="tool__body">
+          <div class="tool__why">
+            <div><b>何时用</b>每季度开始前，或日历已被会议填满、连续三周没有整块产出时。</div>
+            <div><b>关键提醒</b>先排自由日，这个顺序不能反。自由日不等于躺平，要提前想好恢复清单。</div>
+          </div>
+          <div class="tpl"><button class="copy">复制</button><pre>【季度三种日子排布表】  季度：______
+
+一、自由日（先排，不可协商）
+  本月自由日：____日、____日、____日、____日
+  规则：不排任何工作；团队不得联系；只做恢复与探索
+  恢复清单（提前想好，别到时候刷手机）：
+    1. ____________  2. ____________  3. ____________
+
+二、专注日（产出日）
+  每周：星期____、星期____
+  当日只做三件事：
+    1. ____________（清晰具体 + 有反馈 + 略超能力）
+    2. ____________
+    3. ____________
+  屏蔽：消息 / 邮件 / 会议 / ____
+
+三、缓冲日（准备日）
+  每周：星期____
+  内容：会议集中日 / 团队对齐 / 下周规划 / 见人
+
+四、每日收尾（每天 3 分钟）
+  □ 手机飞行模式  □ 写三胜  □ 定明日三点
+
+五、本季度我要保护的整块时间
+  ______ 个 4 小时区块／月</pre></div>
+        </div>
+      </details>
+    </div>
+
+    <h3 class="h3 rv" style="margin-top:56px">十二句话</h3>
+    <div class="quotes rv">
+      <div class="q q--big"><p>唯有拓展未来，方能过好现在。</p><cite>丹·沙利文</cite></div>
+      <div class="q"><p>衡量自己走了多远的唯一方式，是从你现在的位置回望自己的起点，而非从你现在的位置遥望地平线。</p><cite>丹·沙利文</cite></div>
+      <div class="q q--red"><p>画一个叉只需一美元，但是知道在哪里画叉，价值四万九千九百九十九美元。</p><cite>工程顾问助理</cite></div>
+      <div class="q"><p>钢琴家从不会亲自搬钢琴。</p><cite>本书</cite></div>
+      <div class="q"><p>在你正式承诺之前，什么也不会发生。</p><cite>丹·沙利文</cite></div>
+      <div class="q"><p>获取信任的方式不是赢得，而是给予。</p><cite>史蒂芬·柯维</cite></div>
+      <div class="q q--red"><p>如果网撒进了错误的池塘，又怎么可能有鱼呢？</p><cite>本书</cite></div>
+      <div class="q"><p>潜意识只会让我们拥有自认为应得的东西。如果我们对自己的看法很狭隘，那么我们得到的只能是匮乏。</p><cite>大卫·霍金斯</cite></div>
+      <div class="q"><p>你所专注的，终将成为你。</p><cite>本书</cite></div>
+      <div class="q"><p>创造特例的不是一万小时，而是十万次的迭代。</p><cite>纳瓦尔</cite></div>
+      <div class="q"><p>我教给他们正确的原则，他们便会据此实现自我管理。</p><cite>约瑟夫·史密斯</cite></div>
+      <div class="q q--big"><p>每一次舍弃，都是一次收获。</p><cite>本书</cite></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot__q">
+      这本书讲的不是怎么更用力地画叉，<br>是怎么<em>知道该在哪里画</em>。
+    </p>
+    <p class="note" style="color:rgba(239,233,221,.55);margin-top:26px;max-width:44em">
+      而“知道在哪里画”，靠三样东西堆出来：目标够不够远，标准够不够高，独特才能磨得够不够深。<br>
+      三样都有了，你画一个叉，值五万美元；三样都没有，你画一万个叉，不值五美元。
+    </p>
+    <div class="foot__meta">
+      <div><b>为什么 10 倍增长比 2 倍更容易</b> · 图文讲义</div>
+      <div>原书 <b>丹·沙利文 / 本杰明·哈迪</b></div>
+      <div>31 个案例 · 6 个模型 · 4 套流程 · 5 张模板</div>
+      <div>第九节标注“我加的”部分，非原书内容</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 1. 阅读进度 ---------- */
+  var pbar = document.getElementById('pbar');
+  var ticking = false;
+  function updateProgress(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? h.scrollTop / max : 0;
+    pbar.style.width = (p * 100).toFixed(2) + '%';
+    document.getElementById('rail').classList.toggle('on', h.scrollTop > 400);
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if(!ticking){ requestAnimationFrame(updateProgress); ticking = true; }
+  }, {passive:true});
+  updateProgress();
+
+  /* ---------- 2. 进场动画 ---------- */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold:.1, rootMargin:'0px 0px -60px 0px'});
+  document.querySelectorAll('.rv,.rv-l,.rv-s').forEach(function(el,i){
+    el.style.transitionDelay = (i % 4) * 0.07 + 's';
+    io.observe(el);
+  });
+
+  /* ---------- 3. 数字滚动 ---------- */
+  var numIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var el = e.target, target = parseInt(el.dataset.count, 10), t0 = null;
+      function step(t){
+        if(!t0) t0 = t;
+        var k = Math.min(1, (t - t0) / 1100);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+        if(k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+      numIO.unobserve(el);
+    });
+  }, {threshold:.6});
+  document.querySelectorAll('[data-count]').forEach(function(el){ numIO.observe(el); });
+
+  /* ---------- 4. 侧栏高亮 ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var navIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        var idx = targets.indexOf(e.target);
+        if(idx < 0) return;
+        links.forEach(function(l){ l.classList.remove('act'); });
+        links[idx].classList.add('act');
+      }
+    });
+  }, {rootMargin:'-42% 0px -52% 0px'});
+  targets.forEach(function(t){ if(t) navIO.observe(t); });
+
+  /* ---------- 5. 人群点阵 ---------- */
+  function crowd(gid, n, top, bottom){
+    var g = document.getElementById(gid);
+    if(!g) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    for(var i = 0; i < n; i++){
+      var t = Math.pow(Math.random(), .72);            // 透视：越远越密
+      var x = 36 + t * 448;
+      var yTop = top[0] + (top[1] - top[0]) * t;
+      var yBot = bottom[0] + (bottom[1] - bottom[0]) * t;
+      var y = yTop + Math.random() * (yBot - yTop);
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', x.toFixed(1));
+      c.setAttribute('cy', y.toFixed(1));
+      c.setAttribute('r', (2.2 + Math.random() * 1.6).toFixed(1));
+      c.setAttribute('fill', '#6E6559');
+      c.setAttribute('opacity', (.45 + Math.random() * .35).toFixed(2));
+      g.appendChild(c);
+    }
+  }
+  crowd('crowd2', 46, [86, 54], [150, 116]);
+  crowd('crowd10', 4, [238, 206], [266, 232]);
+
+  /* ---------- 6. SVG 线条绘制 ---------- */
+  function prepDraw(el){
+    var len;
+    try { len = el.getTotalLength(); } catch(err){ return; }
+    if(!len) return;
+    el.style.strokeDasharray = len;
+    el.style.strokeDashoffset = len;
+    el.style.transition = 'stroke-dashoffset 2.2s cubic-bezier(.35,.85,.3,1)';
+    var o = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          requestAnimationFrame(function(){ el.style.strokeDashoffset = 0; });
+          o.unobserve(el);
+        }
+      });
+    }, {threshold:.35});
+    o.observe(el);
+  }
+  document.querySelectorAll('.draw-path,.david-edge').forEach(prepDraw);
+
+  /* ---------- 7. 日历 ---------- */
+  var cal = document.getElementById('cal');
+  if(cal){
+    var free = [8, 9, 22, 23];
+    for(var d = 1; d <= 30; d++){
+      var cell = document.createElement('div');
+      var wd = d % 7;                       // 1..6, 0
+      var type = 'rest';
+      if(free.indexOf(d) > -1) type = 'free';
+      else if(wd === 1 || wd === 3 || wd === 5) type = 'focus';
+      else if(wd === 2 || wd === 4) type = 'buffer';
+      cell.className = type;
+      cell.textContent = d;
+      cell.style.transitionDelay = (d * 0.018) + 's';
+      cal.appendChild(cell);
+    }
+    var calIO = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ cal.classList.add('in'); calIO.unobserve(cal); } });
+    }, {threshold:.25});
+    calIO.observe(cal);
+  }
+
+  /* ---------- 8. 复制 ---------- */
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pre = btn.parentElement.querySelector('pre');
+      var text = pre ? pre.textContent : '';
+      var done = function(){
+        btn.textContent = '已复制';
+        btn.classList.add('ok');
+        setTimeout(function(){ btn.textContent = '复制'; btn.classList.remove('ok'); }, 1600);
+      };
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch(e){ btn.textContent = '请手动选择'; }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* ---------- 9. HERO 启动 ---------- */
+  window.addEventListener('load', function(){
+    setTimeout(function(){ document.querySelector('.hero').classList.add('ready'); }, 260);
+  });
+})();
+</script>
+</body>
+</html>

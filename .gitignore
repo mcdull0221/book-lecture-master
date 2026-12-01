@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# 运行产物（过程物，不入库）
+.cost_mark
+_qc/
+_qc_*/
+ima_jobs.json
+ima_report.json
+*_extracted.txt
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

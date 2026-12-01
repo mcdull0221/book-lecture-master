@@ -1,0 +1,15 @@
+# 文本提取核心依赖（extract_book.py 必需）
+pdfminer.six>=20221105
+ebooklib>=0.18
+beautifulsoup4>=4.12
+python-docx>=1.1
+chardet>=5.0
+
+# 可选：mobi/azw3 解析（extract_book.py 会尽力调用，未安装则自动降级提示）
+# mobi
+
+# 可选：ima 上传用的 COS SDK（ima_cos_upload.py 会自动优先使用；
+# 未安装时走脚本内置的 COS 签名 v5 实现，同样可用，无需强制安装）
+# cos-python-sdk-v5
+
+# 知识图谱质检（html_qc.py）：纯标准库，无需安装；截图功能依赖本机 Chrome/Edge/Chromium
